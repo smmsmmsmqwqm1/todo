@@ -907,7 +907,7 @@ html[data-text="lg"] .toast-msg + .toast-action, html[data-text="xl"] .toast-msg
 .late-sec { margin: 0 0 22px; padding: 8px 12px; border-radius: var(--r-card); background: var(--surface-2); }   /* 머리말 아래 별도의 옅은 띠 — 아래 오늘 카드의 머리처럼 보이지 않게 (4호 1번) */
 .late-sec > .card { margin: 8px -4px 4px; }
 .late-sec .section-head { margin: 0; }
-.late-more { display: flex; justify-content: flex-end; padding: 4px 2px 2px; }
+.late-more { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; padding: 4px 2px 2px; }   /* 한꺼번에 바꾸는 단추 둘 = 펼친 목록 아래에만(머리 = 접기 · 펼치기만 · 11-22 사고) */
 .late-more .text-btn { color: var(--ink-2); }   /* 덜 쓰는 '모두 날짜 없이 두기'가 주 색이라 위의 '다 오늘로'(조용한 회색)보다 더 튀던 것 — 같은 결로 (11-14) */
 .late-more .text-btn:active { background: var(--press); }
 .skipped { margin: -16px 4px 24px; }
@@ -1460,7 +1460,7 @@ html[data-text="xl"] .ob-choice { flex-direction: row; justify-content: flex-sta
 <div id="toast" class="toast-host" aria-live="polite"></div>
 
 <!-- 불러오는 순서 = 층 순서. 아래층(core · domain)은 위층(screens)을 모른다. 설계 = 기획/기획서.md 5절 -->
-<script>window.APP_VERSION = "0.1.0 \u00b7 a3f29e5d";</script>
+<script>window.APP_VERSION = "0.1.0 \u00b7 41851604";</script>
 <script>
 /* 날짜 · id · 작은 도구. 날짜는 늘 'YYYY-MM-DD' 글자(기기 시간대 기준)로 다룬다. */
 window.App = window.App || {};
@@ -1535,12 +1535,13 @@ App.lang.ko = {
   'today.progressText': '{done}개 했어요', 'today.allDoneN': '오늘 할 일 다 했어요', 'today.planned': '오늘 할 일 {n}개',
   'today.doneToday': '오늘 한 일 보기', 'today.closeDay': '오늘 정리하기', 'today.doneTodayTitle': '오늘 한 일', 'today.leftTitle': '남은 일',
   'today.toTomorrow': '내일로', 'today.allToTomorrow': '남은 일 모두 내일로', 'today.movedTomorrow': '{n}개를 내일로 옮겼어요', 'today.noneDoneYet': '아직 끝낸 일이 없어요',
-  'sec.repeatAllDone': '다 했어요', 'cal.missedShow': '남은 일 보기', 'cal.missedHide': '남은 일 접기', 'today.moveAllN': '{n}개 다 오늘로', 'today.clearAll': '모두 날짜 없이 두기', 'today.clearedN': '{n}개를 날짜 없이 뒀어요',   /* '빼기'는 일이 지워질 것처럼 들림 → '날짜 없이 두기' (사용자 11-01 · 고르기 창과 같은 말) */
+  'sec.repeatAllDone': '다 했어요', 'cal.missedShow': '남은 일 보기', 'cal.missedHide': '남은 일 접기', 'today.moveAllN': '{n}개 모두 오늘로 옮기기', 'today.clearAll': '모두 날짜 없이 두기', 'today.clearedN': '{n}개를 날짜 없이 뒀어요',
+  /* 지난 일 한꺼번에 바꾸기 확인 (11-22 사고 — 한 번 더 누르면 묻지 않고 옮겨지던 것) */
+  'late.range': '{a} ~ {b}', 'late.moveQ': '지난 일 {n}개를 오늘로 옮길까요?', 'late.moveText': '{range}에 있던 일이 모두 오늘 할 일이 돼요.', 'late.moveOk': '오늘로 옮기기',
+  'late.clearQ': '지난 일 {n}개를 날짜 없이 둘까요?', 'late.clearText': '{range}에 있던 일이 모두 날짜 없이 남아요. 걸어 둔 알림도 꺼져요.', 'late.clearOk': '날짜 없이 두기',   /* '빼기'는 일이 지워질 것처럼 들림 → '날짜 없이 두기' (사용자 11-01 · 고르기 창과 같은 말) */
   'today.doneYesterdayTitle': '어제 한 일', 'today.closeYesterday': '어제 정리하기', 'today.doneYesterday': '어제 한 일 보기', 'today.toToday': '오늘로', 'today.allToToday': '남은 일 모두 오늘로', 'cal.alsoDone': '이날 끝낸 다른 날 일',
   'rep.weekRow': '매주', 'menu.repeat': '반복', 
   'qa.nextDayHint': '이미 지난 시각이라 {date}로 넣어요', 'prop.repeatUntil': '반복 끝나는 날', 'detail.cleared': '{what} 뺐어요', 'trash.listRow': '목록 · {name}',
-  'backup.revert': '바꾸기 전으로 되돌리기', 'backup.revertSub': '파일을 불러오거나 처음 상태로 하기 전의 할 일 · {date}까지',
-  'backup.revertQ': '바꾸기 전 할 일로 되돌릴까요?', 'backup.revertText': '지금 할 일은 바꾸기 전 할 일 {n}개로 바뀌어요. 바로 뒤에는 되돌릴 수 있어요.', 'backup.revertOk': '되돌리기', 'backup.reverted': '바꾸기 전 할 일로 되돌렸어요',
   'notif.tomorrowAt': '내일 {time}에 할 일이에요', 'notif.dateAt': '{date} {time}에 할 일이에요',
   'backup.safari': '사파리 탭에서 쓰면 한동안 안 열 때 할 일이 지워질 수 있어요. 홈 화면에 추가해 쓰거나 파일로 내보내 두세요.',
   'backup.safariMac': '사파리에서는 한동안 안 열면 할 일이 지워질 수 있어요. 가끔 파일로 내보내 두세요.',
@@ -1553,8 +1554,8 @@ App.lang.ko = {
   'install.why': '사파리 탭에서 적은 할 일은 홈 화면 앱으로 옮겨지지 않고, 한동안 안 열면 지워질 수 있어요. 추가한 다음에 적어 주세요.',
   /* 복사 (11-16 · screens/copy.js) — '복사' 한 낱말로 두 길(다른 날에서 가져오기 · 할 일 하나 다른 날에 복사) */
   'copy.pull': '다른 날에서 가져오기', 'copy.pullTitle': '다른 날에서 가져오기', 'copy.into': '{date}에 넣어요', 'copy.from': '가져올 날',
-  'copy.weekAgo': '1주 전', 'copy.dayAgo': '하루 전', 'copy.empty': '그날은 가져올 일이 없어요', 'copy.same': '이미 있어요',
-  'copy.asNew': '끝낸 표시 없이 새 일로 들어가요.', 'copy.repeatNote': '반복하는 일 {n}개는 반복대로 떠서 가져오지 않아요.',
+  'copy.weekAgo': '일주일 전', 'copy.dayAgo': '하루 전', 'copy.empty': '그날은 가져올 일이 없어요', 'copy.same': '이미 있어요',
+  'copy.asNew': '체크 안 된 새 할 일로 넣어요.', 'copy.repeatNote': '반복하는 일 {n}개는 정해진 날마다 알아서 뜨니 빼고 가져와요.',
   'copy.pullN': '{n}개 가져오기', 'copy.pullNone': '가져올 일을 골라 주세요', 'copy.pulled': '{n}개를 가져왔어요',
   'copy.one': '다른 날에 복사', 'copy.oneTitle': '복사할 날', 'copy.oneDone': '{date}로 복사했어요', 'copy.see': '그날 보기',
   'done.title': '한 일', 'done.prev': '기록이 있는 앞 날', 'done.next': '기록이 있는 다음 날',
@@ -1657,8 +1658,8 @@ App.lang.ko = {
   'span.onceNote': '기간 안에 한 번 끝내면 돼요.', 'span.dailyNote': '기간 동안 날마다 따로 체크해요.',
   'menu.todayShort': '오늘', 'menu.tomorrowShort': '내일', 'menu.nextWeekShort': '다음 주', 'menu.pickShort': '날짜 고르기', 'rep.off': '반복을 껐어요',
   'reset.row': '처음 상태로 되돌리기', 'reset.sub': '처음 깐 것처럼 다시 시작해요',
-  'reset.title': '처음 상태로 되돌릴까요?', 'reset.text': '처음 켠 화면부터 다시 시작해요. 지금 할 일은 따로 남겨 두어, 설정 › 백업의 \'남겨 둔 기록으로 돌아가기\'로 언제든 돌아올 수 있어요.',
-  'reset.ok': '처음으로', 'sample.moderate': '적당히 바쁜 사람의 한 달', 'sample.moderateSub': '하루 할 일 몇 개 · 루틴 몇 개', 'sample.busy': '일정 많은 바쁜 사람의 한 달', 'sample.busySub': '하루가 꽉 찬 사람 · 반복도 많음', 'sample.moderateQ': '적당히 바쁜 사람 예시로 바꿀까요?', 'sample.busyQ': '일정 많은 사람 예시로 바꿀까요?', 'sample.text': '지금 할 일은 따로 남겨 둬요. 설정 › 백업의 \'남겨 둔 기록으로 돌아가기\'로 언제든 돌아올 수 있어요.', 'sample.ok': '바꾸기', 'sample.done': '예시로 바꿨어요', 'reset.done': '처음 상태로 돌아갔어요',
+  'reset.title': '처음 상태로 되돌릴까요?', 'reset.text': '처음 켠 화면부터 다시 시작해요. 지금 할 일은 따로 남겨 두어, 설정 › 백업의 \'자동 백업으로 되돌리기\'로 언제든 돌아올 수 있어요.',
+  'reset.ok': '처음으로', 'sample.moderate': '적당히 바쁜 사람의 한 달', 'sample.moderateSub': '하루 할 일 몇 개 · 루틴 몇 개', 'sample.busy': '일정 많은 바쁜 사람의 한 달', 'sample.busySub': '하루가 꽉 찬 사람 · 반복도 많음', 'sample.moderateQ': '적당히 바쁜 사람 예시로 바꿀까요?', 'sample.busyQ': '일정 많은 사람 예시로 바꿀까요?', 'sample.text': '지금 할 일은 따로 남겨 둬요. 설정 › 백업의 \'자동 백업으로 되돌리기\'로 언제든 돌아올 수 있어요.', 'sample.ok': '바꾸기', 'sample.done': '예시로 바꿨어요', 'reset.done': '처음 상태로 돌아갔어요',
 
   /* 10-31 점검원 1호 반영분 */
   'nav.menu': '메뉴',
@@ -1675,6 +1676,7 @@ App.lang.ko = {
   'notif.keepTitle': '알림을 이어 가려면 앱을 한 번 열어 주세요', 'notif.keepBody': '앱을 열면 앞으로의 알림이 다시 걸려요',
 
   'error.storage': '저장 공간이 부족해서 저장하지 못했어요. 설정 › 백업에서 파일로 내보내 두세요',
+  'error.trimmed': '저장 공간이 모자라 오래된 자동 백업을 몇 개 지웠어요. 설정 › 백업에서 파일로 내보내 두세요',
 
   /* 11-01 사용자 실사용 피드백 묶음 */
   'remind.onDayAt': '그날 {time}', 'remind.dayBeforeAt': '전날 {time}', 'remind.daysBeforeAt': '{n}일 전 {time}',
@@ -1695,9 +1697,15 @@ App.lang.ko = {
   'lock.setTitle': '비밀번호 4자리를 정해 주세요', 'lock.confirmTitle': '한 번 더 넣어 주세요', 'lock.mismatch': '두 번 넣은 숫자가 달라요. 다시 정해 주세요',
   'lock.enterTitle': '비밀번호를 넣어 주세요', 'lock.wrong': '비밀번호가 달라요', 'lock.done': '잠갔어요', 'lock.offDone': '잠금을 풀었어요',
   'lock.off': '잠금 풀기', 'lock.change': '비밀번호 바꾸기', 'lock.forgot': '비밀번호를 잊어도 할 일은 그대로예요. 시험판 기능만 쓸 수 없어요.', 'lock.key.del': '하나 지우기',
-  'kept.row': '남겨 둔 기록으로 돌아가기', 'kept.sub': '파일을 불러오거나 예시 · 처음 상태로 바꾸기 전에 남겨 둔 할 일', 'kept.title': '돌아갈 기록',
-  'kept.real': '내 기록', 'kept.first': '처음 남긴 내 기록', 'kept.fresh': '처음 상태에서 써 본 기록', 'kept.sample': '써 본 예시', 'kept.meta': '{date} · 할 일 {n}개',
-  'kept.q': '이 기록으로 돌아갈까요?', 'kept.text': '지금 보이는 할 일은 이 기록으로 바뀌어요. 바로 뒤에는 되돌릴 수 있어요.', 'kept.ok': '돌아가기', 'kept.done': '남겨 둔 기록으로 돌아왔어요',
+  /* 자동 백업으로 되돌리기 — 매일 한 번 남긴 것 · 한꺼번에 바꾸기 직전에 남긴 것을 한 목록으로 (11-22 사고 뒤 · 되돌아가는 줄 셋을 하나로).
+     이름은 '자동 백업' 하나 — 설정 칸 이름이 '백업' · '기록'은 '지난 기록'(끝낸 일)에 쓰므로 겹치지 않게 (한국어 검수 워커 11-22) */
+  'kept.row': '자동 백업으로 되돌리기', 'kept.sub': '매일 한 번, 할 일을 한꺼번에 바꾸기 직전에도 자동으로 남겨 둬요', 'kept.title': '자동 백업',
+  'kept.intro': '실수로 할 일을 바꾸거나 지웠다면 아래 백업으로 되돌릴 수 있어요. 되돌려도 지금 할 일은 여기에 남아요.',
+  'kept.item': '{date} {time}', 'kept.meta': '{why} · 할 일 {n}개',
+  'kept.why.daily': '매일 자동 백업', 'kept.why.move': '지난 일을 오늘로 옮기기 전', 'kept.why.clear': '지난 일을 날짜 없이 두기 전', 'kept.why.import': '파일을 불러오기 전',
+  'kept.why.restore': '백업으로 되돌리기 전', 'kept.why.reset': '처음 상태로 되돌리기 전', 'kept.why.sample': '예시로 바꾸기 전',
+  'kept.real': '바꾸기 전 내 할 일', 'kept.first': '처음 남긴 내 할 일', 'kept.fresh': '처음부터 다시 쓴 할 일', 'kept.sample': '써 본 예시',
+  'kept.q': '{date} {time} 백업으로 되돌릴까요?', 'kept.text': '할 일이 모두 그때로 돌아가요. 그 뒤에 더하거나 고친 건 없어져요. 지금 할 일도 여기 남겨 두니 다시 돌아올 수 있어요.', 'kept.ok': '되돌리기', 'kept.done': '{date} {time} 백업으로 되돌렸어요',
   'rescue.toast': '저장된 기록을 읽지 못해 지난번 사본으로 열었어요. 원래 기록은 따로 남겨 두었어요',
   'wheel.period': '오전 · 오후', 'wheel.hour': '시', 'wheel.minute': '분',
   /* 홈 화면 위젯(안드로이드) — 요약이 없거나 7일 넘게 낡으면 낡은 목록 대신 이 한 줄 (설계 확정안 · 나중에 붙일 것 4절) */
@@ -1728,11 +1736,11 @@ App.lang = App.lang || {};
     'today.movedTomorrow': { one: 'Moved 1 task to tomorrow', other: 'Moved {n} tasks to tomorrow' },
     'sec.repeatAllDone': 'All done', 'cal.missedShow': 'Show what was left', 'cal.missedHide': 'Hide what was left', 'today.moveAllN': { one: 'Move 1 to today', other: 'Move {n} to today' }, 'today.clearAll': 'Set all to no date',
     'today.clearedN': { one: '1 task now has no date', other: '{n} tasks now have no date' },
+    'late.range': '{a} – {b}', 'late.moveQ': { one: 'Move 1 overdue task to today?', other: 'Move {n} overdue tasks to today?' }, 'late.moveText': 'All tasks from {range} become today’s tasks.', 'late.moveOk': 'Move to today',
+    'late.clearQ': { one: 'Remove the date from 1 overdue task?', other: 'Remove the dates from {n} overdue tasks?' }, 'late.clearText': 'All tasks from {range} stay with no date. Their reminders turn off too.', 'late.clearOk': 'Remove dates',
     'today.doneYesterdayTitle': 'Done yesterday', 'today.closeYesterday': 'Wrap up yesterday', 'today.doneYesterday': 'What I did yesterday', 'today.toToday': 'Today', 'today.allToToday': 'Move all to today', 'cal.alsoDone': 'From other days, done this day',
     'rep.weekRow': 'Weekly', 'menu.repeat': 'Repeat', 'menu.priority': 'Priority',
     'qa.nextDayHint': 'That time has passed, so it goes on {date}', 'prop.repeatUntil': 'Repeat ends', 'detail.cleared': 'Removed: {what}', 'trash.listRow': 'List · {name}',
-    'backup.revert': 'Go back to before the change', 'backup.revertSub': 'Your tasks from before the import or reset · until {date}',
-    'backup.revertQ': 'Go back to your tasks from before?', 'backup.revertText': { one: 'Your current tasks will be replaced with the 1 earlier task. You can undo right after.', other: 'Your current tasks will be replaced with the {n} earlier tasks. You can undo right after.' }, 'backup.revertOk': 'Go back', 'backup.reverted': 'Back to your earlier tasks',
     'notif.tomorrowAt': 'Tomorrow at {time}', 'notif.dateAt': '{date} at {time}',
     'backup.safari': 'In a Safari tab, tasks can be cleared if you don\'t open the app for a while. Add it to your Home Screen or export a file.',
     'backup.safariMac': 'Safari can clear your tasks if you don\'t open the app for a while. Export a file now and then.',
@@ -1852,8 +1860,8 @@ App.lang = App.lang || {};
     'span.onceNote': 'Finish it once before the end date.', 'span.dailyNote': 'Check it off each day of the period.',
     'menu.todayShort': 'Today', 'menu.tomorrowShort': 'Tomorrow', 'menu.nextWeekShort': 'Next Mon', 'menu.pickShort': 'Pick a date', 'rep.off': 'Repeat turned off',
     'reset.row': 'Start over', 'reset.sub': 'Like a fresh install',
-    'reset.title': 'Start over?', 'reset.text': 'The app starts again from the first screen. Your current tasks are saved separately, and you can get them back anytime from Settings › Backup › Go back to saved tasks.',
-    'reset.ok': 'Erase and start over', 'sample.moderate': 'A moderately busy month', 'sample.moderateSub': 'A few tasks a day · a few routines · in Korean', 'sample.busy': 'A very busy month', 'sample.busySub': 'Packed days · many routines · in Korean', 'sample.moderateQ': 'Switch to the moderate example?', 'sample.busyQ': 'Switch to the busy example?', 'sample.text': 'Your current tasks are saved separately. You can get them back anytime from Settings › Backup › Go back to saved tasks.', 'sample.ok': 'Switch', 'sample.done': 'Switched to the example', 'reset.done': 'Started over',
+    'reset.title': 'Start over?', 'reset.text': 'The app starts again from the first screen. Your current tasks are saved separately, and you can get them back anytime from Settings › Backup › Restore an automatic backup.',
+    'reset.ok': 'Erase and start over', 'sample.moderate': 'A moderately busy month', 'sample.moderateSub': 'A few tasks a day · a few routines · in Korean', 'sample.busy': 'A very busy month', 'sample.busySub': 'Packed days · many routines · in Korean', 'sample.moderateQ': 'Switch to the moderate example?', 'sample.busyQ': 'Switch to the busy example?', 'sample.text': 'Your current tasks are saved separately. You can get them back anytime from Settings › Backup › Restore an automatic backup.', 'sample.ok': 'Switch', 'sample.done': 'Switched to the example', 'reset.done': 'Started over',
 
     'nav.menu': 'Menu', 'sec.dueLateN': { one: '1 past due', other: '{n} past due' },
     'search.title': 'Search', 'search.ph': 'Search tasks, notes, subtasks', 'search.none': 'No matching tasks',
@@ -1870,6 +1878,7 @@ App.lang = App.lang || {};
     'notif.keepTitle': 'Open the app to keep reminders going', 'notif.keepBody': 'Opening the app schedules your upcoming reminders again',
 
     'error.storage': 'Couldn\'t save. Storage is full. Export a backup file in Settings › Backup.',
+    'error.trimmed': 'Storage is low, so some older automatic backups were removed. Export a backup file in Settings › Backup.',
 
     'today.hiddenTitle': 'Completed tasks are hidden',
     'remind.onDayAt': 'On the day, {time}', 'remind.dayBeforeAt': 'Day before, {time}', 'remind.daysBeforeAt': '{n} days before, {time}',
@@ -1891,9 +1900,13 @@ App.lang = App.lang || {};
     'lock.setTitle': 'Choose a 4-digit code', 'lock.confirmTitle': 'Enter it once more', 'lock.mismatch': 'The codes didn\'t match. Choose one again',
     'lock.enterTitle': 'Enter your code', 'lock.wrong': 'That code isn\'t right', 'lock.done': 'Locked', 'lock.offDone': 'Unlocked',
     'lock.off': 'Turn off lock', 'lock.change': 'Change code', 'lock.forgot': 'If you forget the code, your tasks stay as they are. Only the trial options are locked.', 'lock.key.del': 'Delete one digit',
-    'kept.row': 'Go back to saved tasks', 'kept.sub': 'Tasks saved before an import, an example or starting over', 'kept.title': 'Saved tasks',
-    'kept.real': 'My tasks', 'kept.first': 'My first saved tasks', 'kept.fresh': 'Tasks written after starting over', 'kept.sample': 'An example I tried', 'kept.meta': { one: '{date} · 1 task', other: '{date} · {n} tasks' },
-    'kept.q': 'Go back to these tasks?', 'kept.text': 'What you see now will be replaced by these tasks. You can undo right after.', 'kept.ok': 'Go back', 'kept.done': 'Back to your saved tasks',
+    'kept.row': 'Restore an automatic backup', 'kept.sub': 'Saved once a day, and right before changing many tasks at once', 'kept.title': 'Automatic backups',
+    'kept.intro': 'If you changed or deleted tasks by mistake, restore one of these backups. Your current tasks are kept here too.',
+    'kept.item': '{date}, {time}', 'kept.meta': { one: '{why} · 1 task', other: '{why} · {n} tasks' },
+    'kept.why.daily': 'Daily backup', 'kept.why.move': 'Before moving overdue tasks to today', 'kept.why.clear': 'Before removing overdue dates', 'kept.why.import': 'Before importing a file',
+    'kept.why.restore': 'Before restoring a backup', 'kept.why.reset': 'Before starting over', 'kept.why.sample': 'Before trying an example',
+    'kept.real': 'My tasks before a change', 'kept.first': 'My first saved tasks', 'kept.fresh': 'Tasks written after starting over', 'kept.sample': 'An example I tried',
+    'kept.q': 'Restore the backup from {date}, {time}?', 'kept.text': 'All tasks go back to how they were then. Anything added or changed after that is gone. Your current tasks are kept here, so you can come back.', 'kept.ok': 'Restore', 'kept.done': 'Restored the backup from {date}, {time}',
     'rescue.toast': 'Your saved tasks couldn\'t be read, so the last copy was opened. The original is kept separately.',
     'wheel.period': 'AM or PM', 'wheel.hour': 'Hour', 'wheel.minute': 'Minute',
     'widget.stale': 'Open the app to see today\'s tasks', 'widget.add': 'Add a task', 'widget.doneMark': 'done'
@@ -2043,7 +2056,9 @@ App.model = (function () {
   }
 
   /* 읽은 데이터를 지금 형식으로 맞춘다. 모르는 값은 버리지 않고 기본값만 채운다. */
-  function migrate(d) {
+  /* o.keepTrash = 휴지통 30일 정리를 하지 않음 — 정리는 앱을 켤 때(store.load) 한 번만. 되돌리기 · 자동 백업으로 되돌리기 · 다른 탭 반영에서도 돌면,
+     기기 시계가 앞으로 튄 채 되돌릴 때 그 자리에서 휴지통이 다시 비워져 되돌릴 길까지 없어지던 것 (11-22 워커 3차 2회) */
+  function migrate(d, o) {
     if (!d || typeof d !== 'object' || !Array.isArray(d.tasks)) return empty();
     var base = empty(), from = typeof d.v === 'number' ? d.v : 1;
     /* 더 새 판이 저장한 데이터를 옛 판(캐시)이 열면 판 번호를 낮추지 않는다 — 모르는 칸은 그대로 두고 저장 (11-01 점검) */
@@ -2072,7 +2087,7 @@ App.model = (function () {
       if (t.priority === 2) t.priority = 3; else if (t.priority === 1) t.priority = 0;
       return t;
     });
-    purge(d);
+    if (!(o && o.keepTrash)) purge(d);
     return d;
   }
 
@@ -3755,6 +3770,8 @@ App.platformWeb = function () {
       /* 이름 붙은 칸 — 'rescue'(깨진 원본 그대로) · 'keep'(시험판 동작 전 실제 기록). 열쇠 앞머리는 data · backup과 같은 todo02: */
       loadSlot: function (name) { return get('todo02:' + name); },
       saveSlot: function (name, json) { return set('todo02:' + name, json); },
+      /* 띠 없이 — '날마다 남긴 기록'처럼 본 저장이 아닌 칸은 꽉 차도 '저장하지 못했어요'를 띄우지 않음 (11-22 · store.daily) */
+      saveSlotQuiet: function (name, json) { try { localStorage.setItem('todo02:' + name, json); return true; } catch (e) { return false; } },
       persist: function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
     },
     notify: {
@@ -3942,6 +3959,7 @@ App.store = (function () {
   'use strict';
   var P = App.platform, M = App.model, T = App.tasks, Q = App.query, Rm = App.reminders, U = App.util;
   var data = M.empty(), undoSnap = null;
+  var KT = { keepTrash: true };   /* 휴지통 정리는 켤 때(load) 한 번만 — 나머지 migrate는 정리하지 않음 (model.migrate) */
 
   /* ★ 실사용자 데이터 절대 보존 (사용자 11-01 · 기획서 0-1): 저장된 글은 어떤 경우에도 말없이 사라지지 않는다.
      - 읽다 깨졌거나 모르는 모양이면 원본 글을 'rescue' 칸에 그대로 옮겨 둔 뒤에만 사본으로 시작 (빈 데이터 저장이 원본을 덮지 않게)
@@ -3957,6 +3975,7 @@ App.store = (function () {
       rescued = true;
       d = parse(P.storage.loadBackup()); if (!valid(d)) d = null;   /* 지난번 시작 때 사본으로 */
     } else if (raw && !keeping(d)) P.storage.saveBackup(raw);   /* 시작할 때마다 사본 한 벌 — 단 불러오기 · 처음으로 한 뒤 7일은 그 전 모습을 지킴 (6호 6번) */
+    if (raw && !rescued) daily(raw);
     data = M.migrate(d);
     try { App.i18n.setLang(data.settings.lang); } catch (e) {}   /* 알림 글 · 자바 쪽 언어가 폰 언어가 아니라 앱 언어로 나가게 — afterStart의 sideEffects보다 먼저 (새 눈 8호 4번) */
     P.storage.persist();
@@ -3985,11 +4004,20 @@ App.store = (function () {
     /* 통째 바꾸기 중(replacing)에는 이번에 남긴 칸(사본 칸 · protectFrom 뒤에 넣은 keep)은 지키고, 그 밖의 비워도 되는 칸만 비운다 —
        꽉 찬 사람의 '남겨 둔 기록으로 돌아가기'(되찾기 길)까지 늘 실패하던 것 · 방금 남긴 바꾸기 직전 모습이 같은 순간 지워지던 것 (8호 2번 · 재확인 나) */
     if (!replacing && P.storage.saveBackup && !keeping(data) && P.storage.loadBackup()) { P.storage.saveBackup(''); if (tryNow()) return true; }
+    /* 자동 백업을 비웠으면 한 번 알림(말없이 사라지지 않게 · 새 눈 워커 7번) — 지금 고친 것은 저장됨 */
+    function trimmed() { if (replacing) snapTrimmed = true; else App.bus.emit('storage-trimmed'); return true; }   /* 통째 바꾸기 중이면 끝까지 성공했을 때 한 번(replaceAll · resetAll) */
     var list = kept();
-    function drop(e) { list = list.filter(function (x) { return x !== e; }); P.storage.saveSlot('keep', JSON.stringify(list)); return tryNow(); }
+    function drop(e) { list = list.filter(function (x) { return x !== e; }); quietSlot('keep', JSON.stringify(list)); return tryNow() && trimmed(); }
     function mine(e) { return replacing && e.at >= protectFrom; }
-    var order = list.filter(function (e) { return !e.real && !mine(e); }).concat(list.filter(function (e) { return e.real && !e.pinned && !mine(e); }).reverse());
-    for (var i = 0; i < order.length; i++) if (drop(order[i])) return true;
+    /* 비우는 차례(11-22 정리): 예시 기록(다시 만들 수 있음) → 매일 자동 백업(오래된 날부터 · 하나는 끝까지 남김) → 오래된 실제 기록 → 마지막 하루치.
+       한꺼번에 바꾸기 직전 모습(keep의 가장 새 실제 기록)은 실제 기록 중 맨 나중 */
+    var samples = list.filter(function (e) { return !e.real && !mine(e); });
+    for (var i = 0; i < samples.length; i++) if (drop(samples[i])) return true;
+    var dl = dailies();
+    while (dl.length > 1) { dl.pop(); quietSlot('daily', JSON.stringify(dl)); if (tryNow()) return trimmed(); }
+    var reals = list.filter(function (e) { return e.real && !e.pinned && !mine(e); }).reverse();
+    for (var j = 0; j < reals.length; j++) if (drop(reals[j])) return true;
+    if (dl.length && !replacing) { quietSlot('daily', '[]'); if (tryNow()) return trimmed(); }
     return false;
   }
   var persistSoon = U.debounce(persist, 250);
@@ -4003,8 +4031,39 @@ App.store = (function () {
   }
   var sideSoon = U.debounce(sideEffects, 400);
 
+  /* ★ 날마다 남긴 기록 (11-22 실사용 사고 뒤 · 사용자 "이런 일 절대 다시는 없게"): 지난 일이 한꺼번에 오늘로 옮겨져 원래 날짜가 사라졌는데,
+     되돌리기는 5초 띠뿐이고 사본 칸(backup)은 켤 때마다 덮여 어제 모습으로 돌아갈 길이 없었다.
+     그날 처음 바꾸기 직전(또는 그날 처음 켤 때)의 모습을 'daily' 칸에 하루 한 벌, 최근 7일 — 설정 › 백업 '자동 백업으로 되돌리기'(keep 칸과 한 목록)에서 돌아감(지금 모습은 keep에 남아 다시 돌아올 수 있음).
+     데이터 모양은 그대로(칸 하나 더). 웹 저장소(5MB)를 지키려고 웹은 합쳐 80만 자까지 · 넘으면 오래된 날부터 뺌 — 단 최근 두 날(오늘 · 그 전날)은 크기와 상관없이 남겨 봄
+     (할 일이 많은 사람도 '사고 전날'로 돌아갈 수 있게 · 새 눈 워커 대조). 본 저장 · 직전 모습(keep)이 꽉 차면 makeRoom · trialSnap이 오래된 날부터 비움.
+     시험 · 예시 상태는 남기지 않음(그건 keep 칸이 맡음). 남기기에 실패해도 조용히(띠 없음 — 본 저장이 아님) */
+  var DAILY_DAYS = 7, DAILY_WEB_MAX = 800000, dailyDay = null;
+  function quietSlot(name, json) { return (P.storage.saveSlotQuiet || P.storage.saveSlot)(name, json) !== false; }
+  function dailies() { var a = parse(P.storage.loadSlot ? P.storage.loadSlot('daily') : null); return Array.isArray(a) ? a.filter(function (e) { return e && e.day && valid(e.data); }) : []; }
+  function daily(json) {
+    var day = U.today(); if (dailyDay === day || !P.storage.saveSlot) return;
+    try {
+      var d = parse(json); if (!valid(d)) { dailyDay = day; return; }
+      if (d.meta && d.meta.trial) return;   /* 시험 · 예시 상태면 그날 표시를 남기지 않음 — 같은 날 실제 기록으로 돌아오면 그때 남김 (워커 3차 1회) */
+      dailyDay = day;   /* 하루 한 번만 해 봄(실패해도 바꿀 때마다 다시 하지 않게) */
+      if (!d.tasks.some(function (x) { return !x.deletedAt; })) return;   /* 빈 것은 남길 것이 없음 */
+      var list = dailies(); if (list[0] && list[0].day === day) return;
+      list.unshift({ day: day, at: U.now(), n: d.tasks.filter(function (x) { return !x.deletedAt; }).length, data: d });
+      list = list.slice(0, DAILY_DAYS);
+      var cap = P.name === 'web' ? DAILY_WEB_MAX : Infinity, s = JSON.stringify(list);
+      while (s.length > cap && list.length > 2) { list.pop(); s = JSON.stringify(list); }
+      while (list.length && !quietSlot('daily', s)) { list.pop(); s = JSON.stringify(list); }
+    } catch (e) { console.error(e); }
+  }
+  /* 그날 모습으로 돌아가기 — 통째 바꾸기(replaceAll)라 지금 모습은 keep 칸에 먼저 남고 되돌리기 띠도 뜸 */
+  function restoreDaily(at) {
+    var e = dailies().filter(function (x) { return x.at === at; })[0]; if (!e) return false;
+    return replaceAll(e.data, { noKeep: true, why: 'restore' });
+  }
+
   function commit(fn, opts) {
     opts = opts || {};
+    if (dailyDay !== U.today() && !(data.meta && data.meta.trial)) daily(JSON.stringify(data));   /* 앱을 켜 둔 채 날이 바뀌어도 그날 첫 바꾸기 직전 모습을 남김 · 시험 · 예시 상태는 남기지 않으므로 글로 바꾸지도 않음(워커 3차 2회) */
     var snap = opts.undo ? JSON.stringify(data) : null;
     var r = fn(data);
     if (data.meta && data.meta.trial && data.meta.trial !== 'fresh' && !data.meta.trialTouched) data.meta.trialTouched = true;   /* 예시에 손을 댔음 — 다음 시험 동작 때 남길 기록으로 침 */
@@ -4020,7 +4079,7 @@ App.store = (function () {
     App.bus.emit('change', opts);
     return r;
   }
-  function carry(fn) { try { var d = M.migrate(JSON.parse(undoSnap)); fn(d); undoSnap = JSON.stringify(d); } catch (e) { console.error(e); } }
+  function carry(fn) { try { var d = M.migrate(JSON.parse(undoSnap), KT); fn(d); undoSnap = JSON.stringify(d); } catch (e) { console.error(e); } }
   var undoSeq = 0, undoFrom = null;
   function newUndo(snap) { undoSnap = snap; undoSeq++; App.bus.emit('undo-new', undoSeq); }
   function restoreUndo(prev) { undoSnap = prev.snap; undoSeq = prev.seq; }   /* 통째 바꾸기가 저장에 실패해 되돌아갈 때 — 옛 띠의 번호도 그대로 살아 있게 */
@@ -4028,7 +4087,7 @@ App.store = (function () {
   function undoAs(seq, fn) { undoFrom = seq; try { return fn(); } finally { undoFrom = null; } }
   function undo() {
     if (!undoSnap || (undoFrom != null && undoFrom !== undoSeq)) return false;
-    data = M.migrate(JSON.parse(undoSnap)); undoSnap = null;
+    data = M.migrate(JSON.parse(undoSnap), KT); undoSnap = null;
     persistSoon(); sideSoon(); App.bus.emit('change', {});
     return true;
   }
@@ -4048,7 +4107,7 @@ App.store = (function () {
   /* 다른 탭(같은 브라우저)에서 저장하면 이 탭도 그 글로 다시 읽음 — 낡은 데이터를 들고 있다가 숨겨질 때 통째로 덮던 것 (11-01 점검) */
   function external(raw) {
     var d = parse(raw); if (!valid(d)) return;
-    data = M.migrate(d); undoSnap = null;
+    data = M.migrate(d, KT); undoSnap = null;
     App.bus.emit('undo-expired'); App.bus.emit('change', { resume: true });
     sideSoon();   /* 다른 탭에서 끝내거나 고친 일의 알림도 이 탭에서 다시 셈 — 옛 타이머가 울리지 않게 (28호) */
   }
@@ -4063,7 +4122,9 @@ App.store = (function () {
     function ok(t) {
       return t && typeof t === 'object' && typeof t.id === 'string' && (t.title == null || typeof t.title === 'string') &&
         (t.date == null || day.test(t.date)) && (t.due == null || day.test(t.due)) && (t.time == null || hhmm.test(t.time)) &&
-        (t.repeat == null || typeof t.repeat === 'object') && (t.done == null || typeof t.done === 'object') && (t.alerts == null || Array.isArray(t.alerts)) &&
+        /* 반복 모양 · 알림 칸까지 — 이상한 반복({}) · 빈 알림({})이 통과해 그리기가 터지면 켤 때마다 비상 화면에 갇히던 길 (워커 3차 1회) */
+        (t.repeat == null || (typeof t.repeat === 'object' && ['day', 'week', 'month', 'year'].indexOf(t.repeat.freq) >= 0 && (t.repeat.every == null || (typeof t.repeat.every === 'number' && t.repeat.every >= 1)) && (t.repeat.days == null || Array.isArray(t.repeat.days)) && (t.repeat.until == null || day.test(t.repeat.until)))) &&
+        (t.done == null || typeof t.done === 'object') && (t.alerts == null || (Array.isArray(t.alerts) && t.alerts.every(function (a) { return a && typeof a === 'object' && (typeof a.before === 'number' || (typeof a.at === 'string' && hhmm.test(a.at))); }))) &&
         (t.subtasks == null || (Array.isArray(t.subtasks) && t.subtasks.every(function (s) { return s && typeof s === 'object' && (s.title == null || typeof s.title === 'string'); })));
     }
     if (d.meta && typeof d.meta === 'object') { delete d.meta.trial; delete d.meta.trialTouched; }   /* 파일에 묻어 온 시험 상태 표시는 버림 — 다른 기기에서 '예시 보는 중'이 뜨던 것 (6호 6번) */
@@ -4080,19 +4141,21 @@ App.store = (function () {
   /* 7일 지키는 중이라 사본을 건너뛸 때는 지금 모습을 'keep' 칸에 남긴다 — 불러온 뒤 며칠 쓴 기록이 다음 불러오기에 말없이 사라지던 길 (데이터 조수 재판정 1번) */
   /* 통째 바꾸기(불러오기 · 바꾸기 전으로 · 시험 전 기록 · 예시 · 처음 상태로)는 모두 직전 모습을 'keep' 칸에 먼저 남기고, 지키는 중이 아니면 사본 칸에도 —
      되돌리기 · 되찾기 뒤 지킴이 풀려 다음에 켤 때 사본이 덮여도 그 며칠 기록이 keep에 남게 (데이터 조수 2차 1번) */
-  function safeBackup(before) { if (!trialSnap(before)) return false; return keeping(data) || P.storage.saveBackup(before) !== false; }
+  function safeBackup(before, why) { if (!trialSnap(before, why)) return false; return keeping(data) || P.storage.saveBackup(before) !== false; }
   /* 통째 바꾸기 전 남긴 기록 · 사본 칸의 글 그대로 — 저장이 실패하면 둘 다 그대로 돌려놓음(실패할 때마다 오래된 기록이 밀리거나 '바꾸기 전으로'가 지금 모습을 가리키던 것 · 8호 재확인 가) */
-  function slots() { protectFrom = U.now(); return { keep: P.storage.loadSlot ? P.storage.loadSlot('keep') : null, backup: P.storage.loadBackup() }; }
-  function putSlots(s) { try { if (P.storage.saveSlot) P.storage.saveSlot('keep', s.keep || '[]'); P.storage.saveBackup(s.backup || ''); } catch (e) {} }
+  /* 자동 백업(daily)도 같이 — 통째 바꾸기가 자리를 만들려고 daily를 비웠다가 실패하면 며칠치 자동 백업만 사라지던 것 (워커 3차 1회) */
+  function slots() { protectFrom = U.now(); snapTrimmed = false; return { keep: P.storage.loadSlot ? P.storage.loadSlot('keep') : null, backup: P.storage.loadBackup(), daily: P.storage.loadSlot ? P.storage.loadSlot('daily') : null }; }
+  function putSlots(s) { try { P.storage.saveBackup(s.backup || ''); if (P.storage.saveSlot) { quietSlot('keep', s.keep || '[]'); if (s.daily != null) quietSlot('daily', s.daily); } } catch (e) {} }   /* 사본 칸을 먼저 원래 크기로 — 그래야 keep · daily를 원래대로 되쓸 자리가 생김 (워커 3차 2회) */
   function replaceAll(d, opts) {
     var before = JSON.stringify(data), keep = {}, sl = slots();
-    if (!safeBackup(before)) { putSlots(sl); App.bus.emit('storage-error'); return false; }
+    if (!safeBackup(before, (opts && opts.why) || 'import')) { putSlots(sl); App.bus.emit('storage-error'); return false; }
     DEVICE_KEYS.forEach(function (k) { keep[k] = data.settings[k]; });
     var prevUndo = { snap: undoSnap, seq: undoSeq }; newUndo(before);
-    data = M.migrate(d);
+    data = M.migrate(d, KT);
     DEVICE_KEYS.forEach(function (k) { if (keep[k] !== undefined) data.settings[k] = keep[k]; });
     data.settings.keepBackupUntil = opts && opts.noKeep ? 0 : U.now() + KEEP_DAYS * 86400000;
     if (!settle(before, prevUndo, sl)) return false;
+    if (snapTrimmed) App.bus.emit('storage-trimmed');
     App.bus.emit('change', {});
     return true;
   }
@@ -4101,27 +4164,19 @@ App.store = (function () {
     replacing = true; var ok = false;
     try { ok = flush(); } finally { replacing = false; }
     if (ok) return true;
-    data = M.migrate(JSON.parse(before)); restoreUndo(prevUndo);
+    data = M.migrate(JSON.parse(before), KT); restoreUndo(prevUndo);
     putSlots(sl); sideEffects();
     if (!readOnly) App.bus.emit('storage-error');   /* 잠긴 실행이면 persist가 이미 띄움 — 띠 두 번 안 뜨게 */
     return false;
   }
-  /* 사본 칸(바꾸기 전 모습)으로 되돌리기. 지금 모습은 다시 사본 칸으로 가서 바로 뒤에는 되돌릴 수 있음 */
-  function revertBackup() {
-    var d = parse(P.storage.loadBackup());
-    if (!valid(d)) return false;
-    var was = data.settings.keepBackupUntil;
-    data.settings.keepBackupUntil = 0;   /* 되돌리기는 지금 모습을 사본 칸으로 보내야 하므로 지킴을 먼저 풂 */
-    if (replaceAll(d, { noKeep: true })) return true;
-    data.settings.keepBackupUntil = was;   /* 못 바꿨으면 지킴을 되돌림 — 다음에 켤 때 사본이 덮이지 않게 (재판정 2번) */
-    return false;
-  }
+  /* 옛 '바꾸기 전으로 되돌리기'(사본 칸 · 7일만 보이던 줄)는 11-22에 뺌 — 통째 바꾸기 직전 모습은 keep 칸에도 늘 남으므로(safeBackup) 같은 일을 하는 줄이 셋이던 것을
+     설정 › 백업 '자동 백업으로 되돌리기' 하나로 모음(사용자 11-22 '구조와 뼈대 정갈하게 · 기능 헷갈리지 않게'). 사본 칸 자체는 그대로(깨진 원본을 만났을 때 시작용 · load) */
 
   /* 처음 상태로 (시험판 설정의 '처음 상태로 되돌리기') — 지금 모습은 사본 칸에 남겨 바로 되돌릴 수 있게 */
   /* fill = 예시 데이터를 채우는 함수(App.samples.moderate · busy) — 없으면 처음 깐 상태. 예시는 첫 실행 안내 없이 바로 화면으로 */
   function resetAll(fill, kind) {
     var before = JSON.stringify(data), sl = slots();
-    if (!safeBackup(before)) { putSlots(sl); App.bus.emit('storage-error'); return false; }
+    if (!safeBackup(before, fill ? 'sample' : 'reset')) { putSlots(sl); App.bus.emit('storage-error'); return false; }
     var prevUndo = { snap: undoSnap, seq: undoSeq }; newUndo(before);
     var keepLook = data.settings, lock = data.settings.trialPin;
     data = M.empty();
@@ -4130,6 +4185,7 @@ App.store = (function () {
     data.meta.trial = kind || (fill ? 'sample' : 'fresh');   /* 시험판 상태 표시 → 설정에 '시험 전 기록으로 돌아가기' */
     data.settings.keepBackupUntil = U.now() + KEEP_DAYS * 86400000;
     if (!settle(before, prevUndo, sl)) return false;
+    if (snapTrimmed) App.bus.emit('storage-trimmed');
     App.bus.emit('change', { reset: !fill });
     return true;
   }
@@ -4137,7 +4193,12 @@ App.store = (function () {
   /* 남긴 기록 칸('keep') — 시험판 동작 · 7일 지키는 중의 통째 바꾸기 직전 모습. 칸 수(웹 저장소 5MB 안):
      실제 기록(시험 상태 아님 · '처음 상태로' 뒤 할 일을 적은 것 포함) = 최근 두 벌 + 가장 큰 한 벌 + 처음 남긴 고정 한 벌 · 손댄 예시 = 새것 한 벌 · 손대지 않은 예시는 남기지 않음(언제든 다시 만듦) */
   function kept() { var a = parse(P.storage.loadSlot ? P.storage.loadSlot('keep') : null); return Array.isArray(a) ? a.filter(function (e) { return e && valid(e.data); }) : []; }
-  function trialSnap(json) {   /* true = 남겼거나 남길 것이 없음 · false = 남겨야 하는데 못 남김(저장소 꽉 참) */
+  /* 여러 일을 한꺼번에 바꾸기 직전 모습을 남김(지난 일 '다 오늘로' · '모두 날짜 없이' — 11-22 사고 뒤 · 새 눈 워커 1번):
+     확인 뒤 되돌리기 띠는 다른 일을 하나만 해도 사라지므로, 띠를 놓쳐도 설정 › 백업 '자동 백업으로 되돌리기'에서 그 직전으로 */
+  /* snapTrimmed = 직전 모습을 남기려고 자동 백업을 비웠나 — 바꾸기가 끝까지 성공했을 때만 '비웠어요' 띠(실패하면 putSlots가 되돌리므로 띠 없음 · 워커 3차 1회 덧) */
+  var snapTrimmed = false;
+  function keepNow(why) { snapTrimmed = false; var ok = trialSnap(JSON.stringify(data), why); if (ok && snapTrimmed) App.bus.emit('storage-trimmed'); return ok; }
+  function trialSnap(json, why) {   /* true = 남겼거나 남길 것이 없음 · false = 남겨야 하는데 못 남김(저장소 꽉 참) · why = 왜 남겼나(목록에 보일 이름 · 없으면 옛 이름) */
     if (!P.storage.saveSlot) return true;
     var d = parse(json); if (!valid(d)) return true;
     var trial = d.meta && d.meta.trial;
@@ -4147,26 +4208,31 @@ App.store = (function () {
     if (list.some(function (e) { return JSON.stringify(e.data) === json; })) return true;   /* 같은 모습이 이미 있으면 또 넣지 않음 — 옛 실제 기록이 같은 것에 밀려나지 않게 (2차 2번) */
     /* 처음으로 남기는 실제 기록은 '고정'(pinned) — 불러오기를 여러 번 해도 밀려나지 않음 (사용자 11-01 '절대 날아가지 않게' · 데이터 조수 3차 덧) */
     var pinned = list.filter(function (e) { return e.pinned; })[0];
-    list.unshift({ at: U.now(), real: real, pinned: real && !pinned, n: d.tasks.filter(function (x) { return !x.deletedAt; }).length, data: d });
+    list.unshift({ at: U.now(), real: real, pinned: real && !pinned, why: why || null, n: d.tasks.filter(function (x) { return !x.deletedAt; }).length, data: d });
     pinned = list.filter(function (e) { return e.pinned; })[0];
     /* 고정 아닌 실제 기록 2칸 = 가장 최근 하나 + 나머지 중 할 일이 가장 많은 하나 — '처음 상태로 + 할 일 하나'를 되풀이해도 몇 달 쓴 큰 기록이 밀려나지 않게 (새 눈 6호 재확인 나) */
     /* 3칸 = 최근 둘 + 그 밖에서 가장 큰 하나 — 오래된 큰 기록이 있어도 최근 작은 기록이 밀리지 않게 (6호 2차) */
     var rs = list.filter(function (e) { return e.real && !e.pinned; }), big = rs.slice(2).sort(function (a, b) { return (b.n - a.n) || (b.at - a.at); })[0];
     var reals = rs.slice(0, 2).concat(big ? [big] : []), others = list.filter(function (e) { return !e.real; }).slice(0, 1);
     /* 차례 = 최근 실제 기록 → 처음 남긴(고정) 기록 → 시험 기록 — 돌아갈 때 보통 찾는 것이 맨 위 */
-    return P.storage.saveSlot('keep', JSON.stringify(reals.concat(pinned ? [pinned] : [], others))) !== false;
+    /* 꽉 차서 못 남기면 매일 자동 백업을 오래된 날부터 비우며 다시 — 직전 모습을 못 남겨 불러오기 · 한꺼번에 바꾸기가 막히지 않게(실패면 부른 쪽이 띠를 띄우고 멈춤) */
+    var ks = JSON.stringify(reals.concat(pinned ? [pinned] : [], others)), dl = dailies(), dailyRaw = P.storage.loadSlot ? P.storage.loadSlot('daily') : null;
+    while (!quietSlot('keep', ks)) {
+      /* 끝내 못 남기면 비웠던 자동 백업을 원래대로 — 바꾸기는 멈췄는데 며칠치 자동 백업만 사라지던 것 (워커 3차 3회 · keep 칸은 그대로라 원래 크기가 들어감) */
+      if (!dl.length) { if (snapTrimmed && dailyRaw != null) quietSlot('daily', dailyRaw); snapTrimmed = false; return false; }
+      dl.pop(); quietSlot('daily', JSON.stringify(dl)); snapTrimmed = true;
+    }
+    return true;
   }
   function restoreKept(at) {
     var e = kept().filter(function (x) { return x.at === at; })[0]; if (!e) return false;
-    return replaceAll(e.data, { noKeep: true });
+    return replaceAll(e.data, { noKeep: true, why: 'restore' });
   }
 
   return {
     get data() { return data; },
-    load: load, afterStart: afterStart, commit: commit, undo: undo, undoAs: undoAs, undoSeq: function () { return undoSeq; }, flush: flush, resume: resume, resetAll: resetAll,    exportText: exportText, readImport: readImport, replaceAll: replaceAll, revertBackup: revertBackup, keeping: function () { return keeping(data); },
-    /* 사본 칸(바꾸기 전 모습)의 할 일 수 — 0개면 '바꾸기 전으로' 줄을 숨기고, 확인창에 몇 개로 바뀌는지 (6호 3번) */
-    backupCount: function () { var b = parse(P.storage.loadBackup()); return valid(b) ? b.tasks.filter(function (x) { return !x.deletedAt; }).length : 0; },
-    kept: kept, restoreKept: restoreKept, external: external, get rescued() { return rescued; },
+    load: load, afterStart: afterStart, commit: commit, undo: undo, undoAs: undoAs, undoSeq: function () { return undoSeq; }, flush: flush, resume: resume, resetAll: resetAll,    exportText: exportText, readImport: readImport, replaceAll: replaceAll, keeping: function () { return keeping(data); },
+    kept: kept, restoreKept: restoreKept, keepNow: keepNow, dailies: dailies, restoreDaily: restoreDaily, external: external, get rescued() { return rescued; },
     lock: function () { readOnly = true; }   /* 시작 실패 비상 화면 — 이 실행은 아무것도 저장하지 않음 (app.js) */
   };
 })();
@@ -4366,6 +4432,10 @@ App.sheet = (function () {
 
     var openedAt = Date.now();
     scrim.addEventListener('click', function () { if (Date.now() - openedAt < 350) return; close(); });   /* 여는 누름의 두 번째 톡(두 번 누름)이 막 생긴 어둠막에 떨어져 연 창이 바로 닫히던 것 — 여는 동안(0.35초)은 무시 (새 눈 10호 4번) */
+    /* 창 안도 같은 규칙 — 여는 동안(0.35초)의 손가락 누름은 창 안의 어떤 단추에도 가지 않는다(11-22 실사용 사고 뒤 · 새 눈 워커).
+       꾹 메뉴 맨 아래 '지우기' → 같은 자리에 뜬 '기록까지 모두 지우기', '다 오늘로' → 뜬 확인 창의 '확인'처럼, 두 번째 톡이 막 올라온 창의 바꾸는 단추에 떨어지지 않게.
+       손가락 · 마우스 누름(detail ≥ 1)만 막음 — 키보드(Enter · 스페이스)와 코드의 click()은 그대로 */
+    el.addEventListener('click', function (e) { if (e.detail > 0 && Date.now() - openedAt < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
     dragToClose(el, grip, head, body, close, scrim);
 
     if (typeof o.content === 'function') o.content(body, api); else if (o.content) body.appendChild(o.content);
@@ -5015,6 +5085,7 @@ App.pickers = (function () {
     function done() { var v = input.value.trim(); if (!v) { input.focus(); return; } s.close(true); o.onDone(v); }
   }
 
+  /* 확인 창 — 막 열린 순간의 두 번째 톡은 창이 받지 않음(sheet.js 여는 동안 0.35초 · 모든 창 공통) */
   function confirm(o) {
     var s = App.sheet.open({ title: o.title, content: function (body) {
       if (o.text) body.appendChild(h('p.confirm-text', { text: o.text }));
@@ -5973,19 +6044,29 @@ App.row = (function () {
           /* 접혀 있을 때는 '지난 일'만 — 매일 아침 쌓인 개수가 먼저 보이면 다그침 (감성 검토 10-31). 개수는 펼치면 단추에 */
           h('span.section-label', t('sec.overdue')),
           /* 다시 그려도 꺾쇠가 도는 게 보이게: 방금 누른 경우에만 돌기 효과 한 번 (모션 점검원) */
-          h('span.fold-chev' + (state.open ? '.is-open' : '') + (state.turn ? (state.open ? '.turn-open' : '.turn-close') : ''), { html: ic('chevD', 16) })),
-        /* '다 오늘로 옮기기'는 펼쳤을 때만 — 접힌 채 맨 위에 늘 떠 있으면 아침마다 재촉처럼 느껴짐 (사용자 10-31 '혼내듯 압박 X') */
-        movable.length && state.open ? h('button.section-action.is-quiet', { type: 'button', onclick: function () {
-          S.commit(function (d) { T.moveToDay(d, movable.map(function (it) { return it.task.id; }), U.today()); }, { undo: true });
-          App.toast.show(t('today.movedAll', { n: movable.length }), { action: t('common.undo'), onAction: S.undo });
-        } }, t('today.moveAllN', { n: movable.length })) : null),
+          h('span.fold-chev' + (state.open ? '.is-open' : '') + (state.turn ? (state.open ? '.turn-open' : '.turn-close') : ''), { html: ic('chevD', 16) }))),
       state.open ? h('div.card' + (state.turn ? '.is-unfold' : ''), items.map(function (it) { return render(it, Object.assign({ late: true }, o || {})); })) : null,
       (state.turn = false) || null,
-      /* 오래 쌓인 지난 일은 '날짜 빼고 언제든으로'도 — 다 오늘로 옮기면 오늘 화면이 넘칠 때 (4호 7번 · 되돌리기 있음) */
-      state.open && movable.length > 1 ? h('div.late-more', h('button.text-btn.sm', { type: 'button', onclick: function () {
-        S.commit(function (d) { T.clearDates(d, movable.map(function (it) { return it.task.id; })); }, { undo: true });
-        App.toast.show(t('today.clearedN', { n: movable.length }), { action: t('common.undo'), onAction: S.undo });
-      } }, t('today.clearAll'))) : null);
+      /* ★ 11-22 사고: '{n}개 다 오늘로'가 띠 머리 오른쪽에 있었다 — 띠 전체가 펼치기 단추라, 오른쪽을 눌러 펼치는 순간 같은 자리에 이 단추가 생겨
+         접으려고 · 두 번 톡 쳐서 다시 누르면 확인 없이 지난 일이 모두 오늘로 옮겨졌다(원래 날짜는 덮여 사라짐 · 레슨 기록을 일부러 체크 안 해 둔 사용자).
+         고침: 머리에는 접기 · 펼치기만 — 한꺼번에 바꾸는 단추는 펼친 목록 아래(손가락이 있던 자리에서 먼 곳)에만 두고, 누르면 확인 창을 한 번 거친다.
+         '모두 날짜 없이 두기'도 같은 무게(여러 일의 날짜를 바꿈)라 같은 길로 (오퍼스 워커와 원인 · 설계 대조) */
+      state.open && movable.length ? h('div.late-more',
+        h('button.text-btn.sm', { type: 'button', onclick: function () { askBulk(movable, 'move'); } }, t('today.moveAllN', { n: movable.length })),
+        movable.length > 1 ? h('button.text-btn.sm', { type: 'button', onclick: function () { askBulk(movable, 'clear'); } }, t('today.clearAll')) : null) : null);
+  }
+  /* 지난 일 한꺼번에 바꾸기 — 확인 창: 몇 개가 · 어느 날짜들에서 · 어디로 가는지 (원래 날짜 칸에서 빠진다는 것까지) */
+  function askBulk(movable, kind) {
+    var ids = movable.map(function (it) { return it.task.id; }), n = ids.length;
+    var days = movable.map(function (it) { return App.query.place(it.task); }).filter(Boolean).sort();
+    var range = !days.length ? '' : days[0] === days[days.length - 1] ? I.dateNoWeek(days[0]) : t('late.range', { a: I.dateNoWeek(days[0]), b: I.dateNoWeek(days[days.length - 1]) });
+    var move = kind === 'move';
+    App.pickers.confirm({ title: t(move ? 'late.moveQ' : 'late.clearQ', { n: n }), text: t(move ? 'late.moveText' : 'late.clearText', { range: range }), ok: t(move ? 'late.moveOk' : 'late.clearOk'), onOk: function () {
+      /* 띠를 놓쳐도 설정 › 백업에서 바로 전 모습으로 (store.keepNow) — 못 남기면(저장 공간 꽉 참) 바꾸지 않고 멈춤: 되돌릴 길 없이 여러 일을 바꾸지 않게 (불러오기와 같은 규칙 · 새 눈 워커 대조) */
+      if (!S.keepNow(move ? 'move' : 'clear')) { App.bus.emit('storage-error'); return; }
+      S.commit(function (d) { if (move) T.moveToDay(d, ids, U.today()); else T.clearDates(d, ids); }, { undo: true });
+      App.toast.show(t(move ? 'today.movedAll' : 'today.clearedN', { n: n }), { action: t('common.undo'), onAction: S.undo });
+    } });
   }
 
   /* 그날 건너뛴 반복 — 흐린 한 줄 '{이름} 건너뜀 · 다시 넣기' (되돌리기 띠를 놓쳐도 되살릴 수 있게 · 4호 2번).
@@ -8080,18 +8161,8 @@ App.screens.settings = (function () {
           } });
         });
       } }, h('span.prop-icon', { html: ic('download', 20) }), h('span.prop-label', t('backup.import')), h('span.prop-chev', { html: ic('chevR', 18) })),
-      /* 파일 불러오기 · 처음 상태로 한 뒤 7일 동안만 보이는 줄 — 5초 띠를 놓쳐도 그 전 할 일로 (6호 6번) */
-      /* 바꾸기 전이 빈 상태였으면(새 기기에 처음 불러옴) 줄을 숨김 — '할 일 0개로 되돌리기'가 7일 떠 있던 것 · 확인창에 몇 개로 바뀌는지 (새 눈 6호 3번) */
-      S.keeping() && S.backupCount() > 0 ? h('button.prop', { type: 'button', onclick: function () {
-        App.pickers.confirm({ title: t('backup.revertQ'), text: t('backup.revertText', { n: S.backupCount() }), ok: t('backup.revertOk'), onOk: function () {
-          if (S.revertBackup()) App.toast.show(t('backup.reverted'), { action: t('common.undo'), onAction: S.undo });
-          else App.toast.show(t('backup.bad'));
-        } });
-      } }, h('span.prop-icon', { html: ic('repeat', 20) }),
-        h('span.prop-label', t('backup.revert'), h('span.prop-sub', t('backup.revertSub', { date: I.dateNoWeek(App.util.ymd(new Date(S.data.settings.keepBackupUntil))) }))),
-        h('span.prop-chev', { html: ic('chevR', 18) })) : null,
-      /* 7일 지키는 중에 두 번 바꿨으면 그 사이 기록은 남긴 기록 칸에만 있음 — 여기서도 고를 수 있게 (6호 2번 · 시험 상태면 시험판 화면에 있음) */
-      keptRow()
+      /* 되돌아가는 길은 이 한 줄 — 하루 한 번 남긴 모습(daily) · 한꺼번에 바꾸기 전 남긴 모습(keep)을 한 목록으로 (11-22 · 옛 '바꾸기 전으로 되돌리기' · '남겨 둔 기록' 두 줄을 합침) */
+      restoreRow()
     /* 아이폰 사파리 탭에서 쓰는 중이면 '오래 안 열면 지워질 수 있음'도 — 설치 안내 띠를 닫아도 여기 남음 (5호 3번) */
     ], App.platform.info.isIOS && !App.platform.info.standalone ? t('backup.note') + ' ' + t('backup.safari') : App.platform.info.macSafari ? t('backup.note') + ' ' + t('backup.safariMac') : t('backup.note'));
   }
@@ -8268,21 +8339,30 @@ App.screens.settings = (function () {
     };
   }
 
-  /* 시험 전 기록 — 예시 · 처음 상태로 바꾸기 전 할 일(store 'keep' 칸). 지금이 시험 상태일 때만 보임(진짜 기록을 옛것으로 덮는 길을 만들지 않게) */
-  function keptRow() {
-    var list = S.kept();
-    if (!list.length) return null;   /* 남긴 기록이 있으면 언제나(기간 없이) — 확인창이 '언제든 돌아올 수 있어요'라고 약속함 (6호 2번 · 재확인 가). 고르면 지금 모습이 먼저 남긴 기록에 들어가므로 덮이지 않음.
-       자리: 늘 '설정 › 백업' 한 곳 */
+  /* 자동 백업으로 되돌리기 — 되돌아가는 길은 이 한 줄뿐 (11-22 실사용 사고 뒤 · 사용자 '구조와 뼈대 정갈하게 · 기능 헷갈리지 않게').
+     목록 = 하루 한 번 남긴 모습(store 'daily' · 최근 7일) + 한꺼번에 바꾸기 전에 남긴 모습(store 'keep' · 불러오기 · 예시 · 처음 상태로 · 지난 일 옮기기 · 날짜 빼기 · 돌아가기 직전) — 새것이 위.
+     줄마다 '언제'(날짜 · 시각)와 '왜 남겼나'. 고르면 확인 창 → 통째로 그 모습 · 지금 모습은 keep에 다시 남고 되돌리기 띠도 뜸(남긴 모습이 있으면 언제나 보임 · 6호 2번) */
+  function restoreRow() {
+    var list = S.dailies().map(function (e) { return { at: e.at, n: e.n, why: 'daily', daily: true }; })
+      .concat(S.kept().map(function (e) { return { at: e.at, n: e.n, why: e.why, old: e }; }))
+      .sort(function (a, b) { return b.at - a.at; });
+    if (!list.length) return null;
+    function whyText(e) {
+      if (e.why) return t('kept.why.' + e.why);
+      var o = e.old;   /* 11-22 전에 남긴 것(이유 없음) — 옛 이름 그대로 (손댄 예시는 '써 본 예시' · 6호 9번) */
+      return o.pinned ? t('kept.first') : o.real ? t('kept.real') : o.data && o.data.meta && o.data.meta.trial === 'fresh' ? t('kept.fresh') : t('kept.sample');
+    }
     return h('button.prop', { type: 'button', onclick: function () {
       var s = App.sheet.open({ title: t('kept.title'), content: function (body) {
+        body.appendChild(h('p.confirm-text', t('kept.intro')));
         list.forEach(function (e) {
-          var when = new Date(e.at), label = I.dateNoWeek(App.util.ymd(when)) + ' ' + I.time(App.util.hm(when.getHours(), when.getMinutes()));
-          body.appendChild(App.pickers.opt(e.pinned ? t('kept.first') : e.real ? t('kept.real') : e.data && e.data.meta && e.data.meta.trial === 'fresh' ? t('kept.fresh') : t('kept.sample'),   /* 손댄 예시는 '써 본 예시' (6호 9번) */ t('kept.meta', { date: label, n: e.n }), false, function () {
+          var when = new Date(e.at), at = { date: I.dateShort(App.util.ymd(when)), time: I.time(App.util.hm(when.getHours(), when.getMinutes())) };
+          body.appendChild(App.pickers.opt(t('kept.item', at), t('kept.meta', { why: whyText(e), n: e.n }), false, function () {
             s.close(true);
-            App.pickers.confirm({ title: t('kept.q'), text: t('kept.text'), ok: t('kept.ok'), onOk: function () {
-              if (!S.restoreKept(e.at)) return;
+            App.pickers.confirm({ title: t('kept.q', at), text: t('kept.text'), ok: t('kept.ok'), onOk: function () {
+              if (!(e.daily ? S.restoreDaily(e.at) : S.restoreKept(e.at))) return;   /* 못 바꿨으면(저장 공간) store가 띠를 띄움 */
               App.go('today');
-              App.toast.show(t('kept.done'), { action: t('common.undo'), onAction: function () { S.undo(); }, duration: 6000 });
+              App.toast.show(t('kept.done', at), { action: t('common.undo'), onAction: function () { S.undo(); }, duration: 6000 });
             } });
           }, null, true));
         });
@@ -8820,7 +8900,9 @@ App.onboarding = (function () {
   };
 
   /* ── 시작 ── */
-  App.bus.on('storage-error', function () { App.toast.show(t('error.storage'), { duration: 5000 }); });   /* 켤 때 나는 저장 실패도 알리도록 load보다 먼저 (11-01 점검) */
+  App.bus.on('storage-error', function () { App.toast.show(t('error.storage'), { duration: 5000 }); });
+  var trimTold = false;   /* 저장 공간이 모자라 예전 모습을 비웠을 때 — 한 번 실행에 한 번만 (11-22 · store.makeRoom) */
+  App.bus.on('storage-trimmed', function () { if (trimTold) return; trimTold = true; App.toast.show(t('error.trimmed'), { duration: 6000 }); });   /* 켤 때 나는 저장 실패도 알리도록 load보다 먼저 (11-01 점검) */
   try {
     S.load();
     I.setLang(S.data.settings.lang);
