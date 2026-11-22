@@ -1460,7 +1460,7 @@ html[data-text="xl"] .ob-choice { flex-direction: row; justify-content: flex-sta
 <div id="toast" class="toast-host" aria-live="polite"></div>
 
 <!-- 불러오는 순서 = 층 순서. 아래층(core · domain)은 위층(screens)을 모른다. 설계 = 기획/기획서.md 5절 -->
-<script>window.APP_VERSION = "0.1.0 \u00b7 41851604";</script>
+<script>window.APP_VERSION = "0.1.0 \u00b7 e35feb35";</script>
 <script>
 /* 날짜 · id · 작은 도구. 날짜는 늘 'YYYY-MM-DD' 글자(기기 시간대 기준)로 다룬다. */
 window.App = window.App || {};
@@ -3772,6 +3772,8 @@ App.platformWeb = function () {
       saveSlot: function (name, json) { return set('todo02:' + name, json); },
       /* 띠 없이 — '날마다 남긴 기록'처럼 본 저장이 아닌 칸은 꽉 차도 '저장하지 못했어요'를 띄우지 않음 (11-22 · store.daily) */
       saveSlotQuiet: function (name, json) { try { localStorage.setItem('todo02:' + name, json); return true; } catch (e) { return false; } },
+      /* 칸 자체를 없앰 — 실패한 바꾸기를 되돌릴 때 원래 없던 칸을 빈 칸으로 만들면 그 몇 글자 때문에 다른 사본이 원래 크기로 안 들어가던 것 (11-22 꽉 찬 저장소 시험) */
+      removeSlot: function (name) { try { localStorage.removeItem('todo02:' + name); } catch (e) {} },
       persist: function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
     },
     notify: {
@@ -4003,9 +4005,12 @@ App.store = (function () {
     function tryNow() { return P.storage.save(json) !== false; }
     /* 통째 바꾸기 중(replacing)에는 이번에 남긴 칸(사본 칸 · protectFrom 뒤에 넣은 keep)은 지키고, 그 밖의 비워도 되는 칸만 비운다 —
        꽉 찬 사람의 '남겨 둔 기록으로 돌아가기'(되찾기 길)까지 늘 실패하던 것 · 방금 남긴 바꾸기 직전 모습이 같은 순간 지워지던 것 (8호 2번 · 재확인 나) */
-    if (!replacing && P.storage.saveBackup && !keeping(data) && P.storage.loadBackup()) { P.storage.saveBackup(''); if (tryNow()) return true; }
-    /* 자동 백업을 비웠으면 한 번 알림(말없이 사라지지 않게 · 새 눈 워커 7번) — 지금 고친 것은 저장됨 */
+    /* 처음 모습을 잡아 둠 — 끝내 저장하지 못하면 비운 사본들을 원래대로 되돌린다: 실패했는데 안전 사본만 사라지던 것 (11-22 새 눈 검증 워커 1번).
+       되쓰는 차례는 putSlots와 같게(사본 칸 → keep → daily · 비우기 전 크기라 다 들어감) */
+    var orig = slotsNow();
+    /* 사본을 비웠으면 끝까지 성공했을 때 한 번 알림(말없이 사라지지 않게) — 사본 칸(backup)도 사본이라 같이 (새 눈 검증 워커 2번) */
     function trimmed() { if (replacing) snapTrimmed = true; else App.bus.emit('storage-trimmed'); return true; }   /* 통째 바꾸기 중이면 끝까지 성공했을 때 한 번(replaceAll · resetAll) */
+    if (!replacing && P.storage.saveBackup && !keeping(data) && P.storage.loadBackup()) { P.storage.saveBackup(''); if (tryNow()) return trimmed(); }
     var list = kept();
     function drop(e) { list = list.filter(function (x) { return x !== e; }); quietSlot('keep', JSON.stringify(list)); return tryNow() && trimmed(); }
     function mine(e) { return replacing && e.at >= protectFrom; }
@@ -4018,6 +4023,7 @@ App.store = (function () {
     var reals = list.filter(function (e) { return e.real && !e.pinned && !mine(e); }).reverse();
     for (var j = 0; j < reals.length; j++) if (drop(reals[j])) return true;
     if (dl.length && !replacing) { quietSlot('daily', '[]'); if (tryNow()) return trimmed(); }
+    putSlots(orig);   /* 끝내 못 함 — 비운 사본을 모두 원래대로 · 띠는 부른 쪽의 '저장하지 못했어요' 하나 */
     return false;
   }
   var persistSoon = U.debounce(persist, 250);
@@ -4144,8 +4150,12 @@ App.store = (function () {
   function safeBackup(before, why) { if (!trialSnap(before, why)) return false; return keeping(data) || P.storage.saveBackup(before) !== false; }
   /* 통째 바꾸기 전 남긴 기록 · 사본 칸의 글 그대로 — 저장이 실패하면 둘 다 그대로 돌려놓음(실패할 때마다 오래된 기록이 밀리거나 '바꾸기 전으로'가 지금 모습을 가리키던 것 · 8호 재확인 가) */
   /* 자동 백업(daily)도 같이 — 통째 바꾸기가 자리를 만들려고 daily를 비웠다가 실패하면 며칠치 자동 백업만 사라지던 것 (워커 3차 1회) */
-  function slots() { protectFrom = U.now(); snapTrimmed = false; return { keep: P.storage.loadSlot ? P.storage.loadSlot('keep') : null, backup: P.storage.loadBackup(), daily: P.storage.loadSlot ? P.storage.loadSlot('daily') : null }; }
-  function putSlots(s) { try { P.storage.saveBackup(s.backup || ''); if (P.storage.saveSlot) { quietSlot('keep', s.keep || '[]'); if (s.daily != null) quietSlot('daily', s.daily); } } catch (e) {} }   /* 사본 칸을 먼저 원래 크기로 — 그래야 keep · daily를 원래대로 되쓸 자리가 생김 (워커 3차 2회) */
+  function slotsNow() { return { keep: P.storage.loadSlot ? P.storage.loadSlot('keep') : null, backup: P.storage.loadBackup(), daily: P.storage.loadSlot ? P.storage.loadSlot('daily') : null }; }
+  function slots() { protectFrom = U.now(); snapTrimmed = false; return slotsNow(); }
+  function putSlots(s) {
+    function put(name, v) { if (v == null && P.storage.removeSlot) P.storage.removeSlot(name); else quietSlot(name, v == null ? (name === 'keep' ? '[]' : '') : v); }   /* 원래 없던 칸은 없앰(빈 칸도 자리를 먹음) */
+    try { if (s.backup == null && P.storage.removeSlot) P.storage.removeSlot('backup'); else P.storage.saveBackup(s.backup || ''); if (P.storage.saveSlot) { put('keep', s.keep); put('daily', s.daily); } } catch (e) {}
+  }   /* 사본 칸을 먼저 원래 크기로 — 그래야 keep · daily를 원래대로 되쓸 자리가 생김 (워커 3차 2회) */
   function replaceAll(d, opts) {
     var before = JSON.stringify(data), keep = {}, sl = slots();
     if (!safeBackup(before, (opts && opts.why) || 'import')) { putSlots(sl); App.bus.emit('storage-error'); return false; }
