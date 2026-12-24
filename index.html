@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="ToDo"><!-- 임시 이름 (사용자 10-31: 지금은 ToDo 예명) -->
 <meta name="format-detection" content="telephone=no">
 <title>ToDo</title>
-<script>/* 화면 버전(새 버전 · 이전 버전)도 첫 그림부터 */ try { document.documentElement.setAttribute('data-ui', localStorage.getItem('todo02:ui') === 'classic' ? 'classic' : 'next'); } catch (e) {}</script>
+<script>/* 화면 버전(1 = classic · 2 = next · 3 = v3)도 첫 그림부터 — 버전 3은 버전 2 화면 코드 위에 모양을 얹어 data-ui는 next */ try { var u = localStorage.getItem('todo02:ui'); document.documentElement.setAttribute('data-ui', u === 'classic' ? 'classic' : 'next'); document.documentElement.setAttribute('data-look', u === 'classic' || u === 'v3' ? u : 'next'); } catch (e) {}</script>
 <script>/* 첫 그림부터 지난번 색 · 글자 크기로 — 켤 때 번쩍임 없게 (app.js applyTheme이 저장) */
-try { var l = (localStorage.getItem('todo02:look') || 'graphite').split('|'); if (l[0]) {   /* 처음 켜는 사람도 첫 그림부터 기본 색(그라파이트) */ document.documentElement.setAttribute('data-theme', l[0]); var nx = document.documentElement.getAttribute('data-ui') === 'next'; document.documentElement.style.background = l[0] === 'dark' ? (nx ? '#111214' : '#121314') : l[0] === 'graphite' ? (nx ? '#212225' : '#2B2B2D') : (nx ? '#FFFFFF' : '#F2F2EF'); } if (l[1]) document.documentElement.style.setProperty('--text-scale', l[1]); if (l[2] && l[2] !== 'tangerine' && /^(blue|green|violet)$/.test(l[2])) document.documentElement.setAttribute('data-accent', l[2]); var v = JSON.parse(localStorage.getItem('todo02:vivid') || 'null'); if (v) for (var k in v) if (/^--[a-z-]+$/.test(k) && /^#[0-9a-f]{6}$/i.test(v[k])) document.documentElement.style.setProperty(k, v[k]); } catch (e) {}   /* 주 색 선명도로 덜어 낸 색도 첫 그림부터 */</script>
+try { var l = (localStorage.getItem('todo02:look') || 'graphite').split('|'); if (l[0]) {   /* 처음 켜는 사람도 첫 그림부터 기본 색(그라파이트) */ document.documentElement.setAttribute('data-theme', l[0]); var nx = { classic: ['#121314', '#2B2B2D', '#F2F2EF'], next: ['#111214', '#212225', '#FFFFFF'], v3: ['#000000', '#17181B', '#F0EFEC'] }[document.documentElement.getAttribute('data-look') || 'next']; document.documentElement.style.background = nx[l[0] === 'dark' ? 0 : l[0] === 'graphite' ? 1 : 2]; } if (l[1]) document.documentElement.style.setProperty('--text-scale', l[1]); if (l[2] && l[2] !== 'tangerine' && /^(blue|green|violet)$/.test(l[2])) document.documentElement.setAttribute('data-accent', l[2]); var v = JSON.parse(localStorage.getItem('todo02:vivid') || 'null'); if (v) for (var k in v) if (/^--[a-z-]+$/.test(k) && /^#[0-9a-f]{6}$/i.test(v[k])) document.documentElement.style.setProperty(k, v[k]); } catch (e) {}   /* 주 색 선명도로 덜어 낸 색도 첫 그림부터 */</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-512.png">
@@ -1662,6 +1662,224 @@ html[data-ui="next"] .screen-settings .page-head { padding-top: 8px; }
 }
 /* 글 적는 칸은 커서와 창이 이미 자리를 알려 줌 — 주황 테두리 없음 */
 html[data-ui="next"] :is(textarea, input[type="text"], input:not([type]), [contenteditable]):focus-visible { outline: none; }
+/* ── 넓은 화면 달력 두 칸(12-24) ── 아이패드 가로에서 왼쪽 달력 · 오른쪽 그날 할 일. 버전 2를 만들 때 빠뜨려 할 일이 달력 아래로 내려갔던 것(사용자 여자친구).
+   오른쪽만 따로 스크롤하고 달력은 움직이지 않는다. 문턱은 next/core.js N.wide와 같게 */
+html[data-ui="next"] .nx-gw em.m { color: var(--ink-3); }
+@media (min-width: 1000px) and (min-height: 560px) {
+  html[data-ui="next"] .nx-cal { max-width: 1180px; margin: 0 -20px -132px; display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 20px; align-items: start; }
+  html[data-ui="next"] .nx-cal > :is(.nx-mh, .nx-dw, .nx-gr) { grid-column: 1; }
+  html[data-ui="next"] .nx-cal > .nx-pn { grid-column: 2; grid-row: 1 / -1; position: sticky; top: calc(var(--safe-t) + 20px); height: calc(100vh - var(--safe-t) - 20px); height: calc(100dvh - var(--safe-t) - 20px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-bottom: calc(24px + var(--safe-b)); }
+  html[data-ui="next"] .nx-dp { border-top: 0; }
+  html[data-ui="next"] .nx-br.tx { height: 1.0625rem; padding: 0 0 0 7px; border-right: 4px solid var(--surface-2); border-radius: 4px; opacity: 1; font-style: normal; font-size: .6875rem; font-weight: 500; line-height: 1.0625rem; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; background: var(--surface-2); box-shadow: inset 3px 0 0 var(--c); color: var(--ink); }
+  html[data-ui="next"] .nx-br.tx.is-done { color: var(--ink-3); }
+  html[data-ui="next"] .nx-br.tx.out { opacity: .4; }
+}
+@media (min-width: 1480px) and (min-height: 560px) { html[data-ui="next"] .nx-cal { margin-left: auto; margin-right: auto; } }
+</style>
+<!-- 버전 3(12-24) 모양 — 모든 규칙이 html[data-look="v3"] 아래 -->
+<style>
+/* ── 버전 3 (12-24) 모양 ── 모든 규칙이 html[data-look="v3"] 아래. 버전 2(next.css) 위에 얹힌다(작동 · 화면 코드는 같이 씀).
+   뼈대 하나: 앱 아이콘의 '쌓인 칸'. 목록 색은 투명하게 깔지 않고 꽉 찬 칸 + 먹 글자로만 쓴다(다음 할 일 · 목록 · 달력 줄 · 끝낸 칸). 나머지는 바탕 / 카드 / 글자 3단으로 조용하게.
+   막이 낀 느낌을 만들던 것 셋을 뺌: 반투명 색(달력 줄 50%) · 아래쪽 안개(nx-fade) · 흐린 회색 글자. 값의 대비 = _작업/대비 재기.py */
+html[data-look="v3"] {
+  --bg: #F0EFEC; --surface: #FFFFFF; --surface-2: #ECEAE7; --press: #E5E3DF; --line: #E2E0DC;
+  --ink: #15120F; --ink-2: #4A4642; --ink-3: #6A655F; --ink-3t: #6A655F;
+  --accent: #FF6A2B; --accent-strong: #FF6A2B; --accent-ink: #BE3D00; --accent-soft: #FFE9DE; --on-accent: #15120F;
+  --flag: #D9272F; --sun: #C8372F; --sat: #2F62B5; --scrim: rgba(21, 18, 15, .42);
+  --c-green: #2FC287; --c-blue: #4F93FF; --c-teal: #22B9CB; --c-pink: #FF76AE; --c-violet: #A183FF; --c-orange: #FF7A3D; --c-yellow: #FFC928; --c-gray: #A3A6AE; --c-none: #A3A6AE;
+  --slab: #15120F; --edge: 28%; --plain: #FFFFFF; --quiet: #E9E7E3;
+  --r-card: 22px; --r-sheet: 28px; --r-field: 14px;
+}
+html[data-look="v3"][data-theme="graphite"] {
+  --bg: #17181B; --surface: #26282D; --surface-2: #383B42; --press: #383B42; --line: #2E3036;
+  --ink: #FFFDF8; --ink-2: #CDCFD5; --ink-3: #A3A7B0; --ink-3t: #A3A7B0;
+  --accent: #FF8A4F; --accent-strong: #FF8A4F; --accent-ink: #FF9D6C; --accent-soft: var(--surface-2); --on-accent: #15120F;
+  --flag: #FF6169; --sun: #FF918A; --sat: #92B6FF; --scrim: rgba(0, 0, 0, .62);
+  --c-green: #4DD295; --c-blue: #6FA5FF; --c-teal: #45C8D6; --c-pink: #FF8ABB; --c-violet: #B49BFF; --c-orange: #FF8E57; --c-yellow: #FFD447; --c-gray: #B3B7C0; --c-none: #B3B7C0; --edge: 0%; --plain: #474B54; --quiet: #202226;
+}
+html[data-look="v3"][data-theme="dark"] {
+  --bg: #000000; --surface: #191A1D; --surface-2: #2B2D32; --press: #2B2D32; --line: #232428;
+  --ink: #FFFDF8; --ink-2: #C4C6CC; --ink-3: #999CA4; --ink-3t: #999CA4;
+  --accent: #FF8445; --accent-strong: #FF8445; --accent-ink: #FF9A68; --accent-soft: var(--surface-2); --on-accent: #15120F;
+  --flag: #FF5A63; --sun: #FF8780; --sat: #86ADFF; --scrim: rgba(0, 0, 0, .7);
+  --c-green: #45CB8D; --c-blue: #659DFF; --c-teal: #3EC1CF; --c-pink: #FF80B5; --c-violet: #AC92FF; --c-orange: #FF864D; --c-yellow: #FFCE3A; --c-gray: #ABAFB8; --c-none: #ABAFB8; --edge: 0%; --plain: #3C3F47; --quiet: #131416;
+}
+/* 큰 색 면(다음 할 일 · 목록)은 따뜻한 미색을 섞어 눈부시지 않게. 투명이 아니라 섞은 꽉 찬 색이라 막이 끼지 않는다 */
+html[data-look="v3"] :is(.is-next, .nx-li, .nx-list) { --f: var(--c); --f: color-mix(in srgb, var(--c) 74%, #FFE9D2); }
+html[data-look="v3"] .is-next.no-l { --f: var(--accent); --f: color-mix(in srgb, var(--accent) 74%, #FFE9D2); }
+html[data-look="v3"] .main { padding-bottom: calc(var(--safe-b) + 104px); }
+html[data-look="v3"] .nx-ib { color: var(--ink); }
+
+/* ── 하루 머리 ── */
+html[data-look="v3"] .nx-top h1 { font-size: .9375rem; font-weight: 600; color: var(--ink-2); }
+html[data-look="v3"] :is(.nx-lu, .nx-hol) { font-size: .9375rem; }
+html[data-look="v3"] .v3-ttl { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
+html[data-look="v3"] .v3-ttl strong { display: block; font-size: 2.125rem; line-height: 1.14; font-weight: 700; letter-spacing: -.045em; word-spacing: .02em; }
+html[data-look="v3"] .v3-ttl p { margin: 5px 0 0; font-size: 1.0625rem; font-weight: 600; color: var(--ink-2); }
+html[data-look="v3"] .nx-pile { position: relative; flex: none; width: 64px; height: 64px; border-radius: 19px; background: var(--surface); overflow: hidden; transition: transform .16s var(--ease); }
+html[data-look="v3"] .nx-pile:active { transform: scale(.94); }
+html[data-look="v3"] .nx-pile:active .nx-slab { opacity: 1; }
+html[data-look="v3"] .nx-slab { border-radius: 2px; }
+html[data-look="v3"] .nx-wk { padding: 14px 12px 4px; }
+html[data-look="v3"] .nx-wk button { min-height: 4.25rem; border-radius: 18px; gap: 3px; font-size: 1.125rem; font-weight: 700; color: var(--ink); transition: background .2s, transform .14s var(--ease); }
+html[data-look="v3"] .nx-wk button:active { transform: scale(.94); }
+html[data-look="v3"] .nx-wk small { font-size: .8125rem; font-weight: 600; color: var(--ink-3); }
+html[data-look="v3"] .nx-wk :is(.sun, .sun small) { color: var(--sun); }
+html[data-look="v3"] .nx-wk :is(.sat, .sat small) { color: var(--sat); }
+html[data-look="v3"] .nx-wk :is(.tdy, .tdy small) { color: var(--accent-ink); }
+html[data-look="v3"] .nx-wk .on { background: var(--ink); }
+html[data-look="v3"] .nx-wk :is(.on, .on small) { color: var(--bg); }
+html[data-look="v3"] .v3-dt { display: flex; gap: 2px; height: 5px; }
+html[data-look="v3"] .v3-dt i { width: 9px; height: 5px; border-radius: 1.5px; background: var(--c); }
+
+/* ── 줄 = 카드 묶음 ── */
+html[data-look="v3"] .nx-lb { padding: 24px 24px 9px; font-size: 1rem; font-weight: 700; color: var(--ink); }
+html[data-look="v3"] .nx-bd { padding-top: 12px; }
+html[data-look="v3"] .nx-bd > .nx-sec:first-child > .nx-lb { padding-top: 8px; }
+html[data-look="v3"] .nx-sec + .nx-sec > .nx-g:first-child { margin-top: 12px; }
+html[data-look="v3"] .nx-g { margin: 0 14px; padding: 6px 0; border-radius: var(--r-card); background: var(--surface); }
+html[data-look="v3"] .nx-w { --cs: calc(26px * var(--text-scale, 1)); background: var(--surface); border-radius: 16px; }
+html[data-look="v3"] .nx-r { min-height: 58px; padding: 0 18px 0 16px; background: var(--surface); }
+html[data-look="v3"] .nx-tt { padding: 11px 0; }
+html[data-look="v3"] .nx-tt p { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+html[data-look="v3"] .nx-tm { font-size: 1rem; font-weight: 600; color: var(--ink); }
+html[data-look="v3"] .nx-tm small { font-size: .875rem; font-weight: 500; color: var(--ink-3); }
+html[data-look="v3"] .nx-sub { font-size: .9375rem; }
+html[data-look="v3"] .nx-ck b, html[data-look="v3"] .nx-ck b::before { border-radius: 34%; }
+html[data-look="v3"] .nx-ck b { box-shadow: inset 0 0 0 2.25px var(--c); box-shadow: inset 0 0 0 2.25px color-mix(in srgb, var(--slab) var(--edge), var(--c)); }
+html[data-look="v3"] .nx-tick i { width: 16px; height: 5px; border-radius: 1.5px; }
+html[data-look="v3"] .is-rest { --cs: calc(20px * var(--text-scale, 1)); }
+html[data-look="v3"] .is-rest .nx-r { min-height: 42px; grid-template-columns: calc(26px * var(--text-scale, 1)) minmax(0, 1fr) auto; }
+html[data-look="v3"] .is-rest .nx-ck { margin: -2px calc((26px * var(--text-scale, 1) - 44px) / 2); }
+html[data-look="v3"] .is-rest .nx-tt { padding: 4px 0; }
+html[data-look="v3"] .is-rest .nx-tt p { font-size: 1rem; font-weight: 500; }
+html[data-look="v3"] .is-rest .nx-tm { font-size: .875rem; font-weight: 500; }
+html[data-look="v3"] .is-done :is(.nx-tt p, .nx-tm) { color: var(--ink-3); }
+html[data-look="v3"] :is(.nx-w.is-new .nx-r, .nx-r.is-new) { animation-name: v3-new; }
+@keyframes v3-new { 0%, 45% { background: var(--surface-2); } 100% { background: var(--surface); } }
+
+/* 다음 할 일 — 한 화면에 색이 꽉 찬 칸은 이것 하나 */
+html[data-look="v3"] .is-next:not(.op) { margin: 2px 8px; border-radius: 17px; }
+html[data-look="v3"] .is-next:not(.op) .nx-r { min-height: 88px; padding: 0 16px 0 14px; background: var(--f); color: var(--slab); border-radius: 17px; }
+html[data-look="v3"] .is-next:not(.op) .nx-tt p { font-size: 1.375rem; line-height: 1.25; font-weight: 700; letter-spacing: -.035em; color: var(--slab); }
+html[data-look="v3"] .is-next:not(.op) :is(.nx-tm, .nx-tm small, .nx-sub, .title-flag, .nx-mk) { color: var(--slab); }
+html[data-look="v3"] .is-next:not(.op) .nx-tm { font-size: 1.125rem; font-weight: 700; }
+html[data-look="v3"] .is-next .nx-sub { font-weight: 600; }
+html[data-look="v3"] .op .v3-in { display: none; }
+html[data-look="v3"] .is-next:not(.op) .nx-ck b { box-shadow: inset 0 0 0 2.5px var(--slab); }
+html[data-look="v3"] .is-next:not(.op) .nx-ck b::before { background: var(--slab); }
+html[data-look="v3"] .is-next:not(.op) .nx-ck path { stroke: var(--f); }
+html[data-look="v3"] .is-next:not(.op) .nx-tick i { background: rgba(21, 18, 15, .24); }
+html[data-look="v3"] .is-next:not(.op) .nx-tick i.f { background: var(--slab); }
+
+/* 펼친 줄 — 둘레를 흐리게 하지 않고 펼친 칸만 한 겹 올린다 */
+html[data-look="v3"] .has-op :is(.nx-w:not(.op), .nx-now, .nx-lb, .nx-more, .nx-bulk) { opacity: 1; }
+html[data-look="v3"] .nx-w.op { margin: 2px 8px; border-radius: 17px; }
+html[data-look="v3"] :is(.nx-w.op, .nx-w.op .nx-r, .op .nx-sb) { background: var(--surface-2); }
+html[data-look="v3"] .nx-w.op .nx-r { padding: 0 10px 0 8px; }
+html[data-look="v3"] .nx-in { padding-left: calc(22px + 26px * var(--text-scale, 1)); }
+html[data-look="v3"] .op :is(.nx-fc dt, .nx-tm small) { color: var(--ink-2); }
+html[data-look="v3"] .op .nx-add-sub::placeholder { color: var(--ink-2); }
+html[data-look="v3"] .op .nx-tick i { background: var(--surface); }
+html[data-look="v3"] .op .nx-tick i.f { background: var(--c); }
+html[data-look="v3"] .nx-ac button { background: var(--surface); }
+html[data-look="v3"] .nx-ac .del { background: none; }
+html[data-look="v3"] .nx-more { padding: 8px 24px; color: var(--ink-2); }
+html[data-look="v3"] .nx-g + .nx-more { margin-top: 4px; }
+html[data-look="v3"] .nx-bulk { padding: 10px 14px 4px; }
+html[data-look="v3"] .nx-no { margin: 0 14px; padding: 22px 20px; border-radius: var(--r-card); background: var(--surface); }
+html[data-look="v3"] .nx-no p { font-weight: 600; font-size: 1.125rem; }
+html[data-look="v3"] .nx-no .s { font-weight: 500; }
+html[data-look="v3"] .nx .skipped { padding: 0 24px; }
+html[data-look="v3"] .nx-mini i { height: 4px; }
+
+/* ── 아래 줄 ── 안개 없이 또렷한 한 줄 */
+html[data-look="v3"] .tabbar { padding: 0 calc(10px + var(--safe-r)) max(6px, calc(var(--safe-b) - 6px)) calc(10px + var(--safe-l)); background: var(--bg); border-top: 1px solid var(--line); pointer-events: auto; }
+html[data-look="v3"] .nx-fade { display: none; }
+html[data-look="v3"] .nx-dock { align-items: center; gap: 8px; }
+html[data-look="v3"] .nx-tabs { background: none; padding: 0; height: 62px; }
+html[data-look="v3"] .nx-pin { display: none; }
+html[data-look="v3"] .nx-tabs button { gap: 4px; font-weight: 700; transition: color .2s, transform .14s var(--ease); }
+html[data-look="v3"] .nx-tabs button:active { transform: scale(.94); }
+html[data-look="v3"] .nx-plus { width: 60px; height: 48px; margin-right: 6px; border-radius: 17px; }
+
+/* ── 적기 ── */
+html[data-look="v3"] .nx-wr { font-size: 1.625rem; font-weight: 700; letter-spacing: -.035em; }
+html[data-look="v3"] .nx-mir mark { box-shadow: none; }
+html[data-look="v3"] .nx-pv { border-radius: 18px; }
+html[data-look="v3"] .nx-pv b { border-radius: 34%; }
+html[data-look="v3"] .nx-pv p { font-weight: 600; font-size: 1.125rem; }
+html[data-look="v3"] .nx-pv .w { font-size: .9375rem; }
+html[data-look="v3"] .nx-cs button { min-height: 44px; font-weight: 600; }
+html[data-look="v3"] .nx-put { min-height: 58px; border-radius: 19px; font-size: 1.125rem; }
+
+/* ── 달력 ── */
+html[data-look="v3"] .nx-mh { align-items: center; padding: 4px 20px 8px; min-height: 52px; }
+html[data-look="v3"] .nx-mh h1 { align-items: baseline; }
+html[data-look="v3"] .nx-mh .n { font-size: 2.125rem; line-height: 1.2; letter-spacing: -.045em; margin: 0; padding: 0; }
+html[data-look="v3"] .nx-mh .y { display: flex; align-items: baseline; gap: 9px; margin: 0 0 0 1px; font-size: 2.125rem; line-height: 1.2; font-weight: 700; letter-spacing: -.045em; }
+html[data-look="v3"] .nx-mh .y span { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; }
+html[data-look="v3"]:not(:lang(ko)) .nx-mh .n { display: none; }   /* 영어는 'December 2026' — 숫자 12는 겹침 */
+html[data-look="v3"] .nx-dw { font-size: .875rem; font-weight: 600; padding-top: 4px; }
+html[data-look="v3"] .nx-dw::before { display: none; }
+html[data-look="v3"] .nx-gw { height: 4.125rem; border-top: 0; }
+html[data-look="v3"] .nx-gw button { font-size: 1.0625rem; font-weight: 700; }
+html[data-look="v3"] .nx-gw button span { width: 2rem; height: 1.75rem; }
+html[data-look="v3"] .nx-gw .fg { right: 5%; }
+html[data-look="v3"] .nx-gw .out { opacity: 1; color: var(--ink-3); font-weight: 500; }
+html[data-look="v3"] .nx-gw .out:is(.sun, .sat):not(.sel) { color: var(--ink-3); }
+html[data-look="v3"] .nx-gw .out em { color: var(--ink-3); }
+html[data-look="v3"] .nx-br { height: 5px; border-radius: 2px; opacity: 1; margin-top: 3px; }
+html[data-look="v3"] .nx-br.out { opacity: .4; }
+html[data-look="v3"] .nx-dp { margin-top: 8px; padding: 18px 24px 2px; border-top: 1px solid var(--line); }
+html[data-look="v3"] .nx-dp b { font-size: 1.625rem; }
+html[data-look="v3"] .nx-dp > span { font-size: 1.375rem; font-weight: 700; letter-spacing: -.03em; }
+html[data-look="v3"] .nx-dp small { font-size: .9375rem; }
+
+/* ── 목록 = 꽉 찬 칸을 쌓은 모양 ── */
+html[data-look="v3"] .nx-lh { padding: 4px 20px 12px; min-height: 52px; }
+html[data-look="v3"] .nx-lh h1 { font-size: 2.125rem; letter-spacing: -.045em; }
+html[data-look="v3"] .nx-li { grid-template-columns: minmax(0, 1fr) auto; width: calc(100% - 28px); min-height: 92px; margin: 0 14px 5px; padding: 14px 18px 14px 20px; border-radius: var(--r-card); background: var(--f); color: var(--slab); transition: transform .16s var(--ease); }
+html[data-look="v3"] .nx-li:active { background: var(--f); transform: scale(.975); }
+html[data-look="v3"] .nx-li strong { font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -.035em; }
+html[data-look="v3"] .nx-li span span { margin-top: 4px; font-size: .9375rem; font-weight: 600; color: var(--slab); }
+html[data-look="v3"] .nx-li .nx-lm { order: 2; background: none; color: var(--slab); font-size: 2rem; letter-spacing: -.04em; min-width: 48px; width: auto; justify-items: end; }
+html[data-look="v3"] .nx-li .nx-lm i { background: var(--slab); color: var(--c); box-shadow: none; }
+html[data-look="v3"] .nx-li .nx-lm .list-emoji { font-size: 32px; }
+html[data-look="v3"] .nx-li.is-add, html[data-look="v3"] .nx-li.is-add:active { min-height: 64px; background: var(--surface); color: var(--ink); }
+html[data-look="v3"] .nx-li.is-add strong { font-size: 1.125rem; letter-spacing: -.02em; }
+html[data-look="v3"] .nx-li.is-add .nx-lm { box-shadow: none; color: var(--ink); height: 40px; }
+html[data-look="v3"] .nx-list h1 { margin-top: 14px; font-size: clamp(2rem, 11vw, 2.75rem); }
+html[data-look="v3"] .nx-list header { background: var(--f); padding-bottom: 22px; border-radius: 0 0 26px 26px; }
+html[data-look="v3"] .nx-list header .nx-ib { color: var(--slab); }
+
+/* ── 함께 쓰는 창 · 부품 ── */
+/* 체크는 어디서나 네모 칸 + 목록 색 */
+html[data-look="v3"] .check { border-radius: 34%; border-width: 2.25px; }
+html[data-look="v3"] .detail-sheet .check { --ring: var(--tc); --ring: color-mix(in srgb, var(--slab) var(--edge), var(--tc)); --done: var(--tc); --on-done: var(--slab); }
+html[data-look="v3"] .seg { background: var(--surface-2); }
+html[data-look="v3"] .seg button { font-weight: 600; }
+html[data-look="v3"] .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+html[data-look="v3"] .btn { border-radius: 19px; min-height: 54px; font-weight: 700; }
+html[data-look="v3"] .mini-switch::after { background: #FFFFFF; }
+html[data-look="v3"] .screen-settings .title { font-size: 2.125rem; letter-spacing: -.045em; }
+html[data-look="v3"] :is(.seg-dot, .ob-swatch).is-light { background: #F0EFEC; }
+html[data-look="v3"] :is(.seg-dot, .ob-swatch).is-graphite { background: #17181B; }
+html[data-look="v3"] :is(.seg-dot, .ob-swatch).is-dark { background: #000000; }
+
+@media (min-width: 768px) and (min-height: 560px) {
+  html[data-look="v3"] .nx-gw { height: 4.75rem; }
+  html[data-look="v3"] .nx-list header { border-radius: 26px; margin: 0 14px; }
+  html[data-look="v3"] .side-item { font-weight: 600; }
+}
+@media (min-width: 1000px) and (min-height: 560px) {
+  html[data-look="v3"] .nx-cal { margin-bottom: -104px; }
+  html[data-look="v3"] .nx-dp { border-top: 0; margin-top: 0; padding-top: 10px; }
+  html[data-look="v3"] .nx-br.tx { height: 1.0625rem; border-radius: 5px; margin-top: 0; padding: 0 0 0 5px; border-right-color: var(--c); background: var(--c); box-shadow: none; color: var(--slab); font-weight: 600; }
+  html[data-look="v3"] .nx-br.tx[style*="c-none"] { background: var(--plain); border-right-color: var(--plain); color: var(--ink); }   /* 목록 없는 일 = 색 없는 카드 */
+  html[data-look="v3"] .nx-br.tx.is-done { background: var(--quiet); border-right-color: var(--quiet); color: var(--ink-3); font-weight: 500; }
+  html[data-look="v3"] .nx-br.tx.out { opacity: .45; }
+}
 </style>
 </head>
 <body>
@@ -1675,7 +1893,7 @@ html[data-ui="next"] :is(textarea, input[type="text"], input:not([type]), [conte
 <div id="toast" class="toast-host" aria-live="polite"></div>
 
 <!-- 불러오는 순서 = 층 순서. 아래층(core · domain)은 위층(screens)을 모른다. 설계 = 기획/기획서.md 5절 -->
-<script>window.APP_VERSION = "0.1.0 \u00b7 ae0b8566";</script>
+<script>window.APP_VERSION = "0.1.0 \u00b7 a6ee1bd1";</script>
 <script>
 /* 날짜 · id · 작은 도구. 날짜는 늘 'YYYY-MM-DD' 글자(기기 시간대 기준)로 다룬다. */
 window.App = window.App || {};
@@ -1859,9 +2077,9 @@ App.lang.ko = {
   'ob.themeTitle': '화면 색을 골라요', 'ob.themeText': '누르면 바로 바뀌어요.', 'ob.prev': '이전',
   'ob.themeLabel': '화면 색', 'ob.later': '설정에서 언제든 바꿀 수 있어요',
   'set.textSize': '글자 크기', 'set.trial': '시험판', 'set.trialOn': '예시 보는 중', 'size.reset': '기본으로', 'size.default': '{p} 기본', 'set.vivid': '선명도',
-  'news.title': '새 버전으로 바뀌었어요',
+  'news.title': '버전 3이 나왔어요', 'news.try': '버전 3으로 보기', 'news.stay': '지금 화면 그대로 쓰기',
   /* 3줄 · 결과 위주(손짓 설명은 빼고 — 새 눈 점검원 2호 12번). 11-15 판 — 옛 판(11-03): 여행처럼 며칠 걸친 일은 날짜 두 개를 눌러 기간으로 … */
-  'news.lines': '화면을 새로 만들었어요. 할 일을 누르면 그 자리에서 펼쳐져 바로 고칠 수 있어요|\'매달 둘째 화요일 저녁 7시 독서 모임\'처럼 적으면 날짜와 반복이 함께 들어가요|예전 화면이 편하면 설정 맨 위에서 \'이전 버전\'으로 바꿀 수 있어요',
+  'news.lines': '색과 글자를 더 또렷하게 새로 그렸어요. 다음 할 일이 가장 크게 보여요|아이패드를 가로로 두면 왼쪽에 달력, 오른쪽에 그날 할 일이 나와요|버전은 설정 맨 위에서 언제든 바꿀 수 있어요',
   'news.keep': '할 일 기록은 그대로예요.',
   'list.mark': '표시', 'list.markDot': '색 점', 'list.markType': '이모지 직접 넣기', 'list.markPhoto': '사진 넣기', 'list.myPhoto': '내 사진',
   'list.myPhotoDelQ': '이 사진을 내 사진에서 뺄까요?', 'list.myPhotoDelText': '이미 이 사진을 쓰는 목록은 그대로예요.', 'list.myPhotoDel': '빼기', 'list.myPhotoDeleted': '내 사진에서 뺐어요',
@@ -2062,8 +2280,8 @@ App.lang = App.lang || {};
     'ob.themeTitle': 'Pick a theme', 'ob.themeText': 'It changes as soon as you tap.', 'ob.prev': 'Back',
     'ob.themeLabel': 'Theme', 'ob.later': 'You can change this anytime in Settings',
     'set.textSize': 'Text size', 'set.trial': 'Trial version', 'set.trialOn': 'Viewing an example', 'size.reset': 'Reset', 'size.default': '{p} default', 'set.vivid': 'Intensity',
-    'news.title': 'What’s new',
-    'news.lines': 'The app has a new look. Tap a task to open it in place and edit it right there|Type something like "Dentist tomorrow at 3pm" and the date and time are filled in for you|Prefer the old look? Switch to Previous version at the top of Settings',
+    'news.title': 'Version 3 is here', 'news.try': 'Switch to version 3', 'news.stay': 'Keep my current look',
+    'news.lines': 'Clearer colors and bigger text, with your next task front and center|On an iPad held sideways, the calendar sits on the left and that day’s tasks on the right|Change versions any time at the top of Settings',
     'news.keep': 'Your tasks are all still here.',
     'qa.more': 'Add another', 'qa.keep': 'Keep adding',
     'list.mark': 'Icon', 'list.markDot': 'Color dot', 'list.markType': 'Type an emoji', 'list.markPhoto': 'Add a photo', 'list.myPhoto': 'My photo',
@@ -2233,7 +2451,7 @@ App.model = (function () {
       theme: 'graphite',    /* light · graphite · dark — 기본 그라파이트 (사용자 10-31 '색상은 그라파이트 기본값이 좋은 거 같은데') · 옛 system은 migrate가 그라파이트로 */
       weekStart: 0,         /* 0 = 일요일 · 1 = 월요일 */
       haptic: true,
-      ui: 'next',           /* 화면 버전: next(새 버전) · classic(이전 버전) — 할 일 기록은 하나 (사용자 12-22) */
+      ui: 'next',           /* 화면 버전: classic(버전 1) · next(버전 2) · v3(버전 3) — 할 일 기록은 하나 (사용자 12-22) */
       accent: 'tangerine',  /* 주 색: tangerine · blue · green · violet (설정 › 보기 '주 색') */
       accentVivid: 1,       /* 주 색 선명도 0.4 ~ 1 — 같은 밝기에서 채도만 덜어 '덜 쨍하게' (사용자 11-01 · app.js App.vivid) */
       textSize: 1,          /* 글자 배율 0.85 ~ 1.4 — 첫 실행 안내 · 설정의 막대 (옛 sm · md · lg · xl도 읽음 · scale()) */
@@ -2290,7 +2508,7 @@ App.model = (function () {
     d.settings.textSize = scale(d.settings.textSize);   /* 옛 'lg' → 1.15 */
     if (['light', 'graphite', 'dark'].indexOf(d.settings.theme) < 0) d.settings.theme = base.settings.theme;   /* 옛 '기기 따라' → 기본 그라파이트 (10-31 세 가지로) */
     if (ACCENTS.indexOf(d.settings.accent) < 0) d.settings.accent = 'tangerine';   /* 옛 '채우는 색'(fill)은 쓰지 않음 — 남아 있어도 무시 */
-    if (['next', 'classic'].indexOf(d.settings.ui) < 0) d.settings.ui = 'next';
+    if (['next', 'classic', 'v3'].indexOf(d.settings.ui) < 0) d.settings.ui = 'next';
     d.settings.accentVivid = vivid(d.settings.accentVivid);
     d.meta = d.meta || base.meta;
     d.tasks = d.tasks.filter(function (t) { return t && typeof t === 'object' && t.id; }).map(function (t) {
@@ -7806,6 +8024,7 @@ App.detail = (function () {
         check.classList.toggle('is-on', will); if (will) App.platform.haptic.success(); else App.platform.haptic.tap();
         App.row.pendCheck(id, key, will, 200, function () { App.whenFree(draw); });   /* 0.2초 뒤 보인 그대로 저장 · 그 사이 또 누르면 원래대로(저장 안 함) · 바로 세부 할 일을 누르는 중이면 다시 그리기는 손 뗀 뒤 (10호 재확인) */   /* 바로 세부 할 일을 누르는 중이면 손을 뗀 뒤 (10호 재확인) */
       });
+      [headBox, subsBox].forEach(function (b) { b.style.setProperty('--tc', App.next.col(tk)); });   /* 목록 색 — 버전 3에서만 쓰임(css/v3.css) */
       App.dom.clear(headBox);
       headBox.appendChild(h('div.detail-head' + (done ? '.is-done' : ''), check, title));
       if (tk.repeat) {
@@ -8776,10 +8995,10 @@ App.screens.settings = (function () {
     main.appendChild(screen);
   }
 
-  /* 화면 버전 — 새 버전 · 이전 버전을 바로 바꿔 견주어 볼 수 있게 설정 맨 위에 (사용자 12-22). 두 버전 모두 이 설정 화면을 쓰므로 언제든 되돌아간다 */
+  /* 화면 버전 — 버전 1 · 2 · 3을 바로 바꿔 견주어 볼 수 있게 설정 맨 위에 (사용자 12-22). 두 버전 모두 이 설정 화면을 쓰므로 언제든 되돌아간다 */
   function uiBlock() {
     var N = App.next;
-    return choice(N.t('version'), seg([['next', N.t('vNext')], ['classic', N.t('vClassic')]], App.ui(), App.switchUi, N.t('version')), N.t('vNote'));
+    return choice(N.t('version'), seg([['classic', N.t('v1')], ['next', N.t('v2')], ['v3', N.t('v3')]], App.look(), App.switchUi, N.t('version')), N.t('vNote'));
   }
 
   function render(main, key) {
@@ -8922,6 +9141,8 @@ App.onboarding = (function () {
    두 버전 규칙: 할 일 기록 · 저장(store) · 셈(domain)은 하나, 화면만 두 벌. 이전 버전 화면(screens/*)은 건드리지 않고 새 버전은 이 폴더와 css/next.css에만 둔다.
    어느 쪽을 그릴지는 settings.ui('next' | 'classic') 하나 — app.js가 App.ui()로 묻는다. */
 App.ui = function () { return App.store.data && App.store.data.settings.ui === 'classic' ? 'classic' : 'next'; };
+/* 세 버전 중 무엇인가: 'classic'(버전 1) · 'next'(버전 2) · 'v3'(버전 3). 버전 3은 버전 2의 화면 코드 위에 모양(css/v3.css)과 몇 군데 갈림(N.v3())만 다르다 → App.ui()는 둘 다 'next' */
+App.look = function () { var u = App.store.data && App.store.data.settings.ui; return u === 'classic' || u === 'v3' ? u : 'next'; };
 App.next = (function () {
   'use strict';
   var h = App.dom.h, I = App.i18n, U = App.util, T = App.tasks, S = App.store, ic = App.icons.svg, N = {};
@@ -8934,7 +9155,7 @@ App.next = (function () {
       pileN: '{n}개 했어요. 한 일 보기', pile0: '아직 끝낸 일이 없어요', doneToday: '오늘 한 일', doneOn: '{date}에 한 일', count: '{n}개',
       addSub: '세부 할 일 추가', open: '자세히', flagOn: '중요 표시', flagOff: '중요 빼기', none: '이날은 할 일이 없어요', nonePast: '이날은 기록이 없어요',
       left: '할 일 {n}개', leftNone: '남은 할 일이 없어요', preview: '이렇게 들어가요', month: '월', jump: '날짜 골라 가기', now: '지금 {time}',
-      version: '화면 버전', vNext: '새 버전', vClassic: '이전 버전', vNote: '화면과 적는 칸만 바뀌어요. 할 일은 두 버전이 같이 써요.', subs: '세부 할 일 {n}개 중 {d}개 했어요',
+      version: '화면 버전', v1: '버전 1', v2: '버전 2', v3: '버전 3', vNote: '화면만 바뀌어요. 할 일은 세 버전이 같이 써요.', inMin: '{m}분 뒤', inHour: '{h}시간 뒤', inHourMin: '{h}시간 {m}분 뒤', nowOn: '지금', subs: '세부 할 일 {n}개 중 {d}개 했어요',
       ph: '내일 3시 치과', added: '추가했어요', addedOn: '{date}에 넣었어요', see: '보기'
     },
     en: {
@@ -8943,7 +9164,7 @@ App.next = (function () {
       pileN: '{n} done. See what you did', pile0: 'Nothing done yet', doneToday: 'Done today', doneOn: 'Done on {date}', count: '{n}',
       addSub: 'Add a subtask', open: 'Details', flagOn: 'Mark important', flagOff: 'Not important', none: 'Nothing planned for this day', nonePast: 'No record for this day',
       left: '{n} to do', leftNone: 'Nothing left to do', preview: 'It will be added like this', month: '', jump: 'Go to a date', now: 'Now, {time}',
-      version: 'App look', vNext: 'New', vClassic: 'Previous', vNote: 'Changes how the app looks and how you add tasks. Both share the same tasks.', subs: '{d} of {n} subtasks done',
+      version: 'App look', v1: 'Version 1', v2: 'Version 2', v3: 'Version 3', vNote: 'Only the look changes. All versions share the same tasks.', inMin: 'in {m} min', inHour: 'in {h} hr', inHourMin: 'in {h} hr {m} min', nowOn: 'Now', subs: '{d} of {n} subtasks done',
       ph: 'Dentist tomorrow at 3pm', added: 'Added', addedOn: 'Added to {date}', see: 'View'
     }
   };
@@ -8953,6 +9174,8 @@ App.next = (function () {
     return s.replace(/\{(\w+)\}/g, function (m, x) { return v && v[x] != null ? v[x] : m; });
   };
 
+  N.v3 = function () { return App.look() === 'v3'; };
+  N.wide = function () { return window.matchMedia('(min-width: 1000px) and (min-height: 560px)').matches; };   /* 달력 왼쪽 · 그날 할 일 오른쪽 (next.css 맨 아래와 같은 문턱) */
   N.calm = function () { return App.motion.reduced(); };
   N.anim = function (el, kf, o) {
     if (!el || N.calm() || !el.animate || document.hidden) return { finished: Promise.resolve() };
@@ -9053,10 +9276,11 @@ App.next.row = (function () {
     var op = openK === id, dragOk = o.manual && !k.time && !(mode === 'bottom' && on && !rest[id]);
     var w = h('div.task-wrap.nx-w' + (on ? '.is-done' + (rest[id] || pw != null ? '' : '.is-rest') : '') + (op ? '.op' : ''), { 'data-k': id, 'data-drag': dragOk ? k.id : null, 'data-id': k.id, style: { '--c': N.col(k) } });
     var ck = h('button.nx-ck', { type: 'button', role: 'checkbox', 'aria-checked': on ? 'true' : 'false', 'aria-label': k.title || I.t('row.untitled') }, h('b', { html: App.icons.CHECK }));
+    /* 버전 3: 첫눈에는 제목 · 시각 · 중요만. 반복 · 알림 · 메모는 펼치면 나온다 */
     var marks = [k.priority ? App.row.impMark('title') : null,
-      k.repeat ? h('span.nx-mk', { html: ic('repeat', 13), role: 'img', 'aria-label': I.t('prop.repeat') }) : null,
-      (k.alerts || []).length && !on ? h('span.nx-mk', { html: ic('bell', 13), role: 'img', 'aria-label': I.t('prop.remind') }) : null,
-      k.note ? h('span.nx-mk', { html: ic('note', 13), role: 'img', 'aria-label': I.t('prop.note') }) : null];
+      !N.v3() && k.repeat ? h('span.nx-mk', { html: ic('repeat', 13), role: 'img', 'aria-label': I.t('prop.repeat') }) : null,
+      !N.v3() && (k.alerts || []).length && !on ? h('span.nx-mk', { html: ic('bell', 13), role: 'img', 'aria-label': I.t('prop.remind') }) : null,
+      !N.v3() && k.note ? h('span.nx-mk', { html: ic('note', 13), role: 'img', 'aria-label': I.t('prop.note') }) : null];
     var ticks = k.subtasks.length ? h('span.nx-tick', { role: 'img', 'aria-label': t('subs', { n: k.subtasks.length, d: T.subDoneCount(k, it.key) }) }, k.subtasks.map(function (s) { return h('i' + (T.isSubDone(k, it.key, s.id) ? '.f' : '')); })) : null;
     var tt = h('div.nx-tt', { role: 'button', tabindex: 0, 'aria-expanded': op ? 'true' : 'false' }, h('p', k.title || I.t('row.untitled'), marks), subLine(it), ticks);
     var r = h('div.task.nx-r', { 'data-id': k.id }, ck, tt, whenText(it, o));
@@ -9143,7 +9367,7 @@ App.next.row = (function () {
     openK = id; w = find(id); if (!w) return;
     w.querySelector('.nx-ex > div').appendChild(inside(it, w)); void w.offsetHeight; w.classList.remove('is-rest'); w.classList.add('op'); w.querySelector('.nx-tt').setAttribute('aria-expanded', 'true');
     document.getElementById('main').classList.add('has-op');
-    setTimeout(function () { if (openK !== id) return; var b = w.getBoundingClientRect(), over = b.bottom - (window.innerHeight - 116); if (over > 0) window.scrollBy({ top: Math.min(over, b.top - 70), behavior: N.calm() ? 'auto' : 'smooth' }); }, 360);
+    setTimeout(function () { if (openK !== id) return; var pn = w.closest('.nx-pn'), own = pn && N.wide(), b = w.getBoundingClientRect(), over = b.bottom - (window.innerHeight - (own ? 32 : 116)); if (over > 0) (own ? pn : window).scrollBy({ top: Math.min(over, b.top - 70), behavior: N.calm() ? 'auto' : 'smooth' }); }, 360);
   }
   function shut() {
     var w = openK && find(openK); openK = null; subDraft = ''; document.getElementById('main').classList.remove('has-op'); if (!w) return;
@@ -9215,10 +9439,11 @@ App.next.row = (function () {
 App.next.today = (function () {
   'use strict';
   var N = App.next, h = App.dom.h, I = App.i18n, U = App.util, T = App.tasks, Q = App.query, S = App.store, R = N.row, t = N.t;
-  var day = U.today(), lateState = { open: false }, showDone = false, anyOpen = false, flying = {}, drop = false;
+  var day = U.today(), lateState = { open: false }, showDone = false, anyOpen = false, flying = {}, drop = false, nextK = null, nextWas = null;
 
-  function pileSize() { return { w: Math.min(148, Math.round(window.innerWidth * .39)), h: 108 }; }
+  function pileSize() { return N.v3() ? { w: 64, h: 64 } : { w: Math.min(148, Math.round(window.innerWidth * .39)), h: 108 }; }
   function slabs(items, W, H) {
+    if (N.v3() && W === 64) { var m = items.length, g = m > 12 ? 1 : 2, hx = Math.max(2, Math.min(11, (H - g * m) / Math.max(m, 1))); return items.map(function (it, i) { return { k: N.kid(it), c: N.col(it.task), w: W, r: 0, b: i * (hx + g), h: hx }; }); }   /* 버전 3: 앱 아이콘처럼 칸 안에 차곡차곡 */
     var n = items.length, gap = n > 14 ? 1 : 2, hh = Math.max(2, Math.min(15, (H - gap * n) / Math.max(n, 1)));
     return items.map(function (it, i) { var s = it.task.title || ' ', L = Math.min(s.length, 14); return { k: N.kid(it), c: N.col(it.task), w: Math.min(W - 10, 52 + L * 8), r: (s.charCodeAt(0) + s.length * 7) % 9, b: i * (hh + gap) + gap, h: hh }; });
   }
@@ -9226,6 +9451,44 @@ App.next.today = (function () {
 
   /* 12월 화요일 · Tuesday, December */
   function withDay(s) { var w = I.weekdayLong(U.dow(day)); return I.lang === 'ko' ? s + ' ' + w : w + ', ' + s; }
+  /* 버전 3 머리: 날짜 한 줄 + 한마디 + 아이콘 모양 칸. 말은 버전 1과 같은 규칙(할 일 n개 → n개 했어요 → 다 했어요 · 몇 개 중 몇 개라고 하지 않음) */
+  function head3(d, log) {
+    var hol = N.hol(day), lu = N.lunar(day), z = pileSize(), n = log.length, now = day === U.today(), left = Q.forDay(d, day).filter(function (it) { return !Q.done(it); }).length;
+    var say = n && !left && now ? I.t('today.allDoneN', { n: n }) : n ? I.t('today.progressText', { done: n }) : left ? (now ? I.t('today.planned', { n: left }) : t('left', { n: left })) : '', w = I.weekdayLong(U.dow(day));
+    var hd = h('header.nx-hd',
+      h('div.nx-top', h('h1', { 'aria-label': I.dateLong(day) }, N.monthName(day)), hol ? h('span.nx-hol', hol) : lu ? h('span.nx-lu', lu) : null,
+        h('span.nx-acts', N.btn('search', I.t('search.title'), App.screens.lists.search), N.btn('gear', I.t('nav.settings'), function () { App.go('settings'); }))),
+      h('div.v3-ttl', h('div.v3-day', h('strong.num', { 'aria-hidden': 'true' }, I.lang === 'ko' ? N.dayNum(day) + '일 ' + w : w + ' ' + N.dayNum(day)), say ? h('p.num', say) : null),
+        h('button.nx-pile', { type: 'button', disabled: !n, 'aria-label': n ? t('pileN', { n: n }) : t('pile0'), onclick: function () { spread(log); } }, slabs(log, z.w, z.h).map(function (s) { return slabEl(s, '.nx-slab'); }))));
+    N.sideways(hd, function (x) { go(U.addDays(day, x)); });
+    return hd;
+  }
+  /* 그날 일이 어느 목록 것인지 색 칸 셋까지(매일 반복은 뺌) — 바쁜 날이 보이게. 했는지는 칠하지 않는다 */
+  function dots(d, on) {
+    var c = [];
+    Q.forDay(d, on).forEach(function (it) { var r = it.task.repeat, x = N.col(it.task); if (r && r.freq === 'day' && (r.every || 1) === 1) return; if (c.length < 3 && c.indexOf(x) < 0) c.push(x); });
+    return h('span.v3-dt', { 'aria-hidden': 'true' }, c.map(function (x) { return h('i', { style: { '--c': x } }); }));
+  }
+  /* 다음 할 일 — 시각이 남은 첫 일, 없으면 오늘 할 일 맨 위 것. 순서는 바꾸지 않고 그 자리에서 크게만 보인다 */
+  function until(min) { var a = Math.floor(min / 60), m = min % 60; return min <= 0 ? t('nowOn') : !a ? t('inMin', { m: m }) : m ? t('inHourMin', { h: a, m: m }) : t('inHour', { h: a }); }
+  function nowMin() { var x = new Date(U.now()); return x.getHours() * 60 + x.getMinutes(); }
+  function markNext(box, items) {
+    nextK = null; if (day !== U.today()) return;
+    var nm = nowMin(), pick = null;
+    function free(it) { return R.held(it) || (!Q.done(it) && App.row.pendingWill(it.task.id, it.key) == null); }
+    items.forEach(function (it) { if (!pick && it.task.time && U.toMin(it.task.time) >= nm && free(it)) pick = it; });
+    if (!pick) items.forEach(function (it) { if (!pick && !it.task.time && free(it)) pick = it; });
+    if (!pick) return;
+    var k = N.kid(pick), w = [].filter.call(box.querySelectorAll('.nx-w'), function (e) { return e.getAttribute('data-k') === k; })[0]; if (!w) return;
+    nextK = k; w.classList.add('is-next'); w.classList.remove('is-rest'); if (/c-none/.test(N.col(pick.task))) w.classList.add('no-l');   /* 목록 없는 일 = 고른 포인트 색(회색 면은 칙칙해서) */
+    if (pick.task.time) w.querySelector('.nx-tt p').insertAdjacentElement('afterend', h('span.nx-sub.v3-in.num', { 'data-at': U.toMin(pick.task.time) }, until(U.toMin(pick.task.time) - nm)));
+  }
+  setInterval(function () {
+    var e = N.v3() && !document.hidden && App.routeIs('today') && document.querySelector('.v3-in'); if (!e) return;
+    var left = +e.getAttribute('data-at') - nowMin();
+    if (left >= 0) e.textContent = until(left); else if (!R.open && !App.sheet.count) App.render();
+  }, 20000);
+
   function head(log) {
     var tn = N.tone(day), hol = N.hol(day), lu = N.lunar(day), z = pileSize(), n = log.length;
     var hd = h('header.nx-hd' + (tn ? '.is-' + tn : ''),
@@ -9240,7 +9503,7 @@ App.next.today = (function () {
   function week() {
     var s = U.startOfWeek(day, S.data.settings.weekStart), out = [], i;
     for (i = 0; i < 7; i++) out.push(cell(U.addDays(s, i)));
-    function cell(d) { var tn = N.tone(d); return h('button' + (tn ? '.' + tn : '') + (d === day ? '.on' : '') + (d === U.today() ? '.tdy' : ''), { type: 'button', 'aria-label': I.dateLong(d), 'aria-pressed': d === day ? 'true' : 'false', onclick: function () { go(d); } }, h('small', I.weekday(U.dow(d))), h('span.num', N.dayNum(d))); }
+    function cell(d) { var tn = N.tone(d); return h('button' + (tn ? '.' + tn : '') + (d === day ? '.on' : '') + (d === U.today() ? '.tdy' : ''), { type: 'button', 'aria-label': I.dateLong(d), 'aria-pressed': d === day ? 'true' : 'false', onclick: function () { go(d); } }, h('small', I.weekday(U.dow(d))), h('span.num', N.dayNum(d)), N.v3() ? dots(S.data, d) : null); }
     var w = h('div.nx-wk', out); N.sideways(w, function (d) { go(U.addDays(day, d * 7)); }); return w;
   }
 
@@ -9249,7 +9512,7 @@ App.next.today = (function () {
     if (timed.length) {
       var g = R.group(label || null, timed, {}), rows = g.querySelector('.nx-g'), d = new Date(U.now()), nm = d.getHours() * 60 + d.getMinutes(), at = -1;
       /* '지금' 선 — 오늘, 시간 정한 일이 있을 때만 */
-      if (day === U.today() && label !== I.t('day.yesterday')) {
+      if (!N.v3() && day === U.today() && label !== I.t('day.yesterday')) {
         timed.some(function (it, i) { if (U.toMin(it.task.time) > nm) { at = i; return true; } return false; });
         rows.insertBefore(h('div.nx-now.num', { 'aria-label': t('now', { time: N.clock(U.now()) }) }, N.clock(U.now())), at < 0 ? null : rows.children[at]);
       }
@@ -9285,6 +9548,7 @@ App.next.today = (function () {
     add(R.group(I.t('sec.dueBy'), sd.due, {}));
     add(R.group(I.t('sec.anytime'), many ? sd.rest.slice(0, 5) : sd.rest, { manual: true, rest: many ? sd.rest.slice(5).map(function (it) { return it.task.id; }) : null,
       after: sd.rest.length > 6 ? h('button.nx-more', { type: 'button', onclick: function () { anyOpen = !anyOpen; N.flip(App.render.now); } }, anyOpen ? I.t('sec.anytimeLess') : I.t('sec.anytimeMore', { n: sd.rest.length - 5 })) : null }));
+    if (N.v3()) markNext(box, now);
     if (!now.length && !any.length && !put) box.appendChild(empty(d, hidden));
     if (hidden || (showDone && st.doneMode === 'hide')) box.appendChild(h('button.nx-more', { type: 'button', onclick: function () { showDone = !showDone; App.render(); } }, showDone ? I.t('done.hide') : I.t('done.show', { n: hidden })));
     return box;
@@ -9299,11 +9563,13 @@ App.next.today = (function () {
 
   function render(main) {
     var d = S.data, log = Q.doneLog(d, day), sc = h('div.screen.nx.nx-day'), tip = App.screens.today.installTip(d);
-    sc.appendChild(head(log)); sc.appendChild(week());
+    sc.appendChild(N.v3() ? head3(d, log) : head(log)); sc.appendChild(week());
     if (tip) sc.appendChild(tip);
     sc.appendChild(body(d));
     sc.appendChild(h('div.nx-cbar', { 'aria-hidden': 'true' }, h('span', withDay(N.md(day))), h('span.nx-mini', slabs(log.slice(-6), 148, 108).map(function (s, i) { return h('i', { style: { '--c': s.c, width: Math.round(s.w * .3) + 'px', bottom: 4 + i * 4 + 'px' } }); }))));
     main.appendChild(sc); main.classList.toggle('has-op', !!R.open); bar();
+    /* 다음 할 일이 바뀌면 그 줄에 색이 차오른다 */
+    if (N.v3()) { if (nextK && nextWas && nextK !== nextWas) N.anim(sc.querySelector('.is-next .nx-r'), [{ clipPath: 'inset(0 100% 0 0 round 17px)' }, { clipPath: 'inset(0 0% 0 0 round 17px)' }], { duration: 520, easing: 'cubic-bezier(.3,.1,.1,1)' }); nextWas = nextK; }
   }
   function bar() { var b = document.querySelector('.nx-cbar'); if (b) b.classList.toggle('on', window.scrollY > 150); }
   window.addEventListener('scroll', bar, { passive: true });
@@ -9318,6 +9584,7 @@ App.next.today = (function () {
       N.anim(e.firstChild, [{ transform: 'translateY(' + dir * 105 + '%)' }, { transform: 'none' }], { duration: 460, delay: i * 45 });
       if (old[i] && !N.calm()) { var g = h('i.old', old[i]); e.appendChild(g); N.anim(g, [{ transform: 'none' }, { transform: 'translateY(' + -dir * 105 + '%)' }], { duration: 460, delay: i * 45, fill: 'both' }).finished.then(function () { g.remove(); }); }
     });
+    if (N.v3()) N.anim(document.querySelector('.v3-day'), [{ transform: 'translateX(' + dir * 26 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
     [].forEach.call(document.querySelectorAll('.nx-slab'), function (e, i) { N.anim(e, [{ transform: 'translateY(-46px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360, delay: 90 + Math.min(i, 14) * 28 }); });
     N.anim(document.querySelector('.nx-bd'), [{ transform: 'translateX(' + dir * 30 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300 });
   }
@@ -9357,38 +9624,50 @@ App.next.today = (function () {
 App.next.calendar = (function () {
   'use strict';
   var N = App.next, h = App.dom.h, I = App.i18n, U = App.util, T = App.tasks, Q = App.query, S = App.store, R = N.row, ic = App.icons.svg, t = N.t;
-  var sel = U.today(), month = sel.slice(0, 7), LANES = 3;
+  var sel = U.today(), month = sel.slice(0, 7), LANES = 3, paneTop = 0, drawn = '';
 
   function daily(r) { return r && ((r.freq === 'day' && (r.every || 1) === 1) || (r.freq === 'week' && (r.every || 1) === 1 && (r.days || []).length >= 5)); }
   function events(d, day) { return Q.forDay(d, day).filter(function (it) { return !daily(it.task.repeat); }); }
 
   function grid(d) {
     var y = +month.slice(0, 4), m = +month.slice(5) - 1, first = month + '-01', s0 = U.startOfWeek(first, d.settings.weekStart), rows = Math.ceil((U.diffDays(s0, first) + U.daysInMonth(y, m)) / 7), g = h('div.nx-gr', h('i.nx-ring', { 'aria-hidden': 'true' }));
+    /* 넓은 화면: 칸을 화면 높이에 맞춰 키우고 색 줄에 제목을 적는다(버전 1의 넓은 달력과 같은 쓸모) */
+    var wd = N.wide(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, H = wd ? cellH(rows) : 0, lanes = wd ? Math.max(1, Math.min(5, Math.floor((H - 3.05 * rem) / (1.1875 * rem)))) : LANES;
     var spans = Q.live(d).filter(function (k) { var s = Q.span(k); return s && !s.daily; });
     Q.indexed(d, function () { for (var w = 0; w < rows; w++) g.appendChild(line(U.addDays(s0, w * 7))); });
     N.sideways(g, turn);
     return g;
 
     function line(ws) {
-      var el = h('div.nx-gw'), we = U.addDays(ws, 6), used = [{}, {}, {}], bars = [], i;
+      var el = h('div.nx-gw', wd ? { style: { height: H + 'px' } } : null), we = U.addDays(ws, 6), used = [], bars = [], i; for (i = 0; i < lanes; i++) used.push({});
       function lay(a, b, k, done, sa, sb) {
-        for (var L = 0; L < LANES; L++) { var ok = true, j; for (j = a; j <= b; j++) if (used[L][j]) ok = false; if (!ok) continue; for (j = a; j <= b; j++) used[L][j] = 1; bars.push({ l: L, a: a, b: b, c: N.col(k), done: done, sa: sa, sb: sb }); return; }
+        for (var L = 0; L < lanes; L++) { var ok = true, j; for (j = a; j <= b; j++) if (used[L][j]) ok = false; if (!ok) continue; for (j = a; j <= b; j++) used[L][j] = 1; bars.push({ l: L, a: a, b: b, c: N.col(k), s: k.title, done: done, sa: sa, sb: sb }); return true; }
       }
       spans.forEach(function (k) { var s = Q.span(k), a = s.start < ws ? ws : s.start, b = s.end > we ? we : s.end; if (a <= b) lay(U.diffDays(ws, a), U.diffDays(ws, b), k, T.isDone(k, 'once'), s.start >= ws, s.end <= we); });
       for (i = 0; i < 7; i++) cell(U.addDays(ws, i), i);
       bars.forEach(function (b) {
         var out = U.addDays(ws, b.b).slice(0, 7) !== month && U.addDays(ws, b.a).slice(0, 7) !== month;
+        if (wd) { el.appendChild(h('i.nx-br.tx' + (b.done ? '.is-done' : '') + (out ? '.out' : ''), { style: { '--c': b.c, left: 'calc(' + b.a / 7 * 100 + '% + ' + (b.sa ? 2 : 0) + 'px)', width: 'calc(' + (b.b - b.a + 1) / 7 * 100 + '% - ' + ((b.sa ? 2 : 0) + (b.sb ? 2 : 0)) + 'px)', top: 2.0625 + b.l * 1.1875 + 'rem' } }, b.s)); return; }
         el.appendChild(h('i.nx-br' + (b.done ? '.is-done' : '') + (out ? '.out' : ''), { style: { '--c': b.c, left: 'calc(' + b.a / 7 * 100 + '% + ' + (b.sa ? 8 : 0) + 'px)', width: 'calc(' + (b.b - b.a + 1) / 7 * 100 + '% - ' + ((b.sa ? 8 : 0) + (b.sb ? 8 : 0)) + 'px)', top: 2.0625 + b.l * .375 + 'rem' } }));
       });
       return el;
       function cell(day, i) {
         var ev = events(d, day), all = Q.forDay(d, day), hn = N.hol(day), busy = used.filter(function (L) { return L[i]; }).length, tn = N.tone(day);
-        ev.filter(function (it) { return !Q.span(it.task) || Q.span(it.task).daily; }).slice(0, hn ? Math.max(0, 2 - busy) : LANES).forEach(function (it) { lay(i, i, it.task, Q.done(it), true, true); });
+        var one = ev.filter(function (it) { return !Q.span(it.task) || Q.span(it.task).daily; }), put = 0;
+        one.slice(0, wd ? lanes : hn ? Math.max(0, 2 - busy) : LANES).forEach(function (it) { if (lay(i, i, it.task, Q.done(it), true, true)) put++; });
+        var more = wd && one.length > put ? '+' + (one.length - put) : '';
         el.appendChild(h('button' + (tn ? '.' + tn : '') + (day.slice(0, 7) !== month ? '.out' : '') + (day === U.today() ? '.tod' : '') + (day === sel ? '.sel' : ''), { type: 'button', 'data-d': day, 'aria-pressed': day === sel ? 'true' : 'false', 'aria-label': I.dateLong(day) + (hn ? ', ' + hn : '') + (all.length ? ', ' + t('left', { n: all.length }) : ''), onclick: function () { if (!App.reorder.busy()) pick(day); } },
-          h('span.num', N.dayNum(day)), hn ? h('em', hn) : null, all.some(function (it) { return it.task.priority && !Q.done(it); }) ? h('i.fg') : null));
+          h('span.num', N.dayNum(day)), hn || more ? h('em' + (hn ? '' : '.m'), hn && more ? hn + ' ' + more : hn || more) : null, all.some(function (it) { return it.task.priority && !Q.done(it); }) ? h('i.fg') : null));
       }
     }
   }
+
+  function cellH(rows) { return Math.max(76, Math.min(132, Math.floor((window.innerHeight - 172) / rows))); }
+  function shape() { return N.wide() ? 'w' + window.innerHeight : 'n'; }
+
+  /* 다시 그리기 직전(app.js draw)에 지금 자리를 읽어 둔다. 다른 화면에서 올 때는 칸이 없으니 맨 위부터 */
+  function keep() { var p = document.querySelector('.nx-pn'); paneTop = p ? p.scrollTop : 0; }
+  function toTop() { var p = document.querySelector('.nx-pn'); if (p) p.scrollTop = 0; paneTop = 0; }
 
   function panel() {
     var d = S.data, day = sel, past = day < U.today(), box = h('div.nx-bd'), hn = N.hol(day), lu = N.lunar(day);
@@ -9410,7 +9689,9 @@ App.next.calendar = (function () {
       h('header.nx-mh', h('h1', { 'aria-label': new Intl.DateTimeFormat(I.lang, { year: 'numeric', month: 'long' }).format(U.parse(month + '-01')) }, h('span.n.num', String(m)), h('span.y', ko ? t('month') : N.monthName(month + '-01'), h('span.num', ko ? y + '년' : String(y)))),
         h('span.nx-acts', N.btn('chevL', I.t('cal.prev'), function () { turn(-1); }), N.btn('chevR', I.t('cal.next'), function () { turn(1); }))),
       h('div.nx-dw', { 'aria-hidden': 'true' }, dn), grid(d), h('div.nx-pn', panel()));
-    main.appendChild(sc); main.classList.toggle('has-op', !!R.open); ring(true);
+    main.appendChild(sc); main.classList.toggle('has-op', !!R.open); ring(true); drawn = shape();
+    /* 오른쪽 칸은 따로 스크롤 — 체크하고 다시 그려도 보던 자리 그대로 */
+    if (paneTop) sc.querySelector('.nx-pn').scrollTop = paneTop;
   }
   function ring(jump) {
     var r = document.querySelector('.nx-ring'), b = document.querySelector('.nx-gw .sel'); if (!r) return;
@@ -9423,21 +9704,22 @@ App.next.calendar = (function () {
   function pick(day) {
     if (day.slice(0, 7) !== month) { jump(day); return; }
     if (day === sel) return;
-    R.release(); sel = day;
+    R.release(); sel = day; toTop();
     [].forEach.call(document.querySelectorAll('.nx-gw button'), function (b) { var on = b.getAttribute('data-d') === day; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); ring();
-    var p = document.querySelector('.nx-pn'); App.dom.clear(p); panel().forEach(function (x) { p.appendChild(x); }); document.getElementById('main').classList.remove('has-op');
+    var p = document.querySelector('.nx-pn'); App.dom.clear(p); p.scrollTop = 0; panel().forEach(function (x) { p.appendChild(x); }); document.getElementById('main').classList.remove('has-op');
     N.anim(p.querySelector('.nx-bd'), [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220 });
   }
-  function jump(day) { var dir = day.slice(0, 7) === month ? 0 : day.slice(0, 7) > month ? 1 : -1; R.release(); sel = day; month = day.slice(0, 7); App.render.now(); slide(dir); }
+  function jump(day) { var dir = day.slice(0, 7) === month ? 0 : day.slice(0, 7) > month ? 1 : -1; R.release(); sel = day; toTop(); month = day.slice(0, 7); App.render.now(); slide(dir); }
   function turn(dir) { var to = U.addMonths(month + '-01', dir).slice(0, 7); jump(to === U.today().slice(0, 7) ? U.today() : to + '-01'); }
   function slide(dir) {
     if (!dir) return;
     N.anim(document.querySelector('.nx-gr'), [{ transform: 'translateX(' + dir * 60 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340 });
     N.anim(document.querySelector('.nx-mh .n'), [{ transform: 'translateY(' + dir * 24 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340 });
   }
-  window.addEventListener('resize', function () { ring(true); });
+  /* 아이패드를 돌리거나 창 크기를 바꾸면 한 칸 · 두 칸 배치를 다시 */
+  window.addEventListener('resize', function () { if (App.routeIs('calendar') && drawn && drawn !== shape()) App.render(); else ring(true); });
 
-  return { render: render, show: function (day) { sel = day; month = day.slice(0, 7); if (App.routeIs('calendar')) App.render.now(); else App.go('calendar'); }, dayChanged: function (prev) { if (sel === prev) { sel = U.today(); month = sel.slice(0, 7); } }, get selected() { return sel; } };
+  return { render: render, keep: keep, show: function (day) { sel = day; toTop(); month = day.slice(0, 7); if (App.routeIs('calendar')) App.render.now(); else App.go('calendar'); }, dayChanged: function (prev) { if (sel === prev) { sel = U.today(); month = sel.slice(0, 7); } }, get selected() { return sel; } };
 })();
 
 </script>
@@ -9461,8 +9743,8 @@ App.next.lists = (function () {
     var sc = h('div.screen.nx.nx-lists', h('header.nx-lh', h('h1', I.t('nav.lists')), h('span.nx-acts', N.btn('search', I.t('search.title'), L.search), N.btn('gear', I.t('nav.settings'), function () { App.go('settings'); }))));
     sc.appendChild(h('div', lists.map(function (l) {
       var n = Q.remaining(d, l.id);
-      function open() { var c = row.querySelector('.nx-lm').getBoundingClientRect(); from = { x: c.left + c.width / 2, y: c.top + c.height / 2 }; App.go('list', l.id); }
-      var row = h('button.nx-li.task-wrap', { type: 'button', 'data-drag': lists.length > 1 ? l.id : null, 'data-k': 'list|' + l.id, 'aria-label': l.name + ', ' + (n ? t('left', { n: n }) : t('leftNone')), onclick: function () { if (!App.reorder.busy()) open(); } }, mark(l, n), h('span', h('strong', l.name), h('span', nextOf(d, l.id))));
+      function open() { var c = row.querySelector('.nx-lm').getBoundingClientRect(); from = { x: c.left + c.width / 2, y: c.top + c.height / 2, box: row.getBoundingClientRect() }; App.go('list', l.id); }
+      var row = h('button.nx-li.task-wrap', { type: 'button', style: { '--c': 'var(--c-' + l.color + ')' }, 'data-drag': lists.length > 1 ? l.id : null, 'data-k': 'list|' + l.id, 'aria-label': l.name + ', ' + (n ? t('left', { n: n }) : t('leftNone')), onclick: function () { if (!App.reorder.busy()) open(); } }, mark(l, n), h('span', h('strong', l.name), h('span', nextOf(d, l.id))));
       App.reorder.bind(row, row, { onMenu: function () { L.more(l); }, onTap: open, onDrop: function (ids) { S.commit(function (dd) { ids.forEach(function (id, i) { T.updateList(dd, id, { order: i }); }); }, { undo: true }); } });
       return row;
     })));
@@ -9500,7 +9782,9 @@ App.next.lists = (function () {
   /* 누른 동그라미에서 퍼져 열리기 (방금 목록에서 들어왔을 때 한 번만) */
   function reveal(sc) {
     if (!from) return; var c = from, b = sc.getBoundingClientRect(), at = (c.x - b.left) + 'px ' + (c.y - Math.max(0, b.top)) + 'px', far = Math.hypot(window.innerWidth, window.innerHeight) + 40; from = null;
-    N.anim(sc, [{ clipPath: 'circle(24px at ' + at + ')' }, { clipPath: 'circle(' + far + 'px at ' + at + ')' }], { duration: 520, easing: 'cubic-bezier(.3,.1,.2,1)' });
+    /* 버전 3: 누른 칸이 그대로 넓어져 목록 화면이 된다 */
+    if (N.v3()) { var q = c.box, L0 = Math.max(0, q.left - b.left), T0 = Math.max(0, q.top - b.top); N.anim(sc, [{ clipPath: 'inset(' + T0 + 'px ' + L0 + 'px calc(100% - ' + (T0 + q.height) + 'px) ' + L0 + 'px round 22px)' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 460, easing: 'cubic-bezier(.3,.1,.1,1)' }); }
+    else N.anim(sc, [{ clipPath: 'circle(24px at ' + at + ')' }, { clipPath: 'circle(' + far + 'px at ' + at + ')' }], { duration: 520, easing: 'cubic-bezier(.3,.1,.2,1)' });
     N.anim(sc.querySelector('h1'), [{ transform: 'translateY(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 130 });
     N.anim(sc.querySelector('.nx-bd'), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 220 });
   }
@@ -9871,6 +10155,7 @@ App.next.see = function (id, day) {
     if (top) { App.row.release(); App.next.row.release(); }   /* 화면을 옮기면 방금 체크해 둔 줄도 정리된 자리로 */
     var y = window.scrollY;
     document.documentElement.classList.remove('is-scroll-lock');   /* 화면 고정(캘린더 크게 보기)은 그 화면이 그릴 때마다 다시 정함 — 다른 화면으로 넘어가면 풀림 */
+    App.next.calendar.keep();   /* 넓은 화면 달력 오른쪽 칸의 스크롤 자리 */
     App.dom.clear(main); main.classList.remove('has-op');
     var r = route;
     /* 두 버전 갈림길 — 새 버전 화면은 js/next/*, 설정은 두 버전이 같은 화면(색만 다름) */
@@ -9903,8 +10188,8 @@ App.next.see = function (id, day) {
   var tabLang = null, sideSig = '';
   function drawNav() {
     var next = App.ui() === 'next';
-    if (tabLang !== I.lang + App.ui() || !tabbar.firstChild) {
-      tabLang = I.lang + App.ui();
+    if (tabLang !== I.lang + App.look() || !tabbar.firstChild) {
+      tabLang = I.lang + App.look();
       App.dom.clear(tabbar);
       if (next) App.next.nav.build(tabbar, quickAdd); else {
       /* 휴대폰 아래 탭: 오늘 · 캘린더 · (+) · 목록 · 설정 — + 가 탭 가운데에 있어 내용을 가리지 않는다 (오푸스 조수 2차) */
@@ -9981,11 +10266,12 @@ App.next.see = function (id, day) {
   };
   var themeNow = null;
   var THEME_BG = { light: '#F2F2EF', graphite: '#2B2B2D', dark: '#121314' };   /* 위 · 아래 막대 색 = 바탕색 (tokens.css --bg와 같게) */
-  var NEXT_BG = { light: '#FFFFFF', graphite: '#212225', dark: '#111214' };   /* 새 버전 바탕 (next.css --bg와 같게) */
-  function bgOf(s) { return (App.ui() === 'next' ? NEXT_BG : THEME_BG)[s]; }
+  var NEXT_BG = { light: '#FFFFFF', graphite: '#212225', dark: '#111214' };   /* 버전 2 바탕 (next.css --bg와 같게) */
+  var V3_BG = { light: '#F0EFEC', graphite: '#17181B', dark: '#000000' };   /* 버전 3 바탕 (v3.css --bg와 같게) */
+  function bgOf(s) { return ({ classic: THEME_BG, next: NEXT_BG, v3: V3_BG })[App.look()][s]; }
   function lookKey() {
     var s = S.data.settings.theme; if (THEME_BG[s] === undefined) s = mq.matches ? 'dark' : 'light';
-    return s + '/' + (App.model.ACCENTS.indexOf(S.data.settings.accent) >= 0 ? S.data.settings.accent : 'tangerine') + '/' + App.model.vivid(S.data.settings.accentVivid) + '/' + App.ui();
+    return s + '/' + (App.model.ACCENTS.indexOf(S.data.settings.accent) >= 0 ? S.data.settings.accent : 'tangerine') + '/' + App.model.vivid(S.data.settings.accentVivid) + '/' + App.look();
   }
   function applyTheme() {
     /* 화면 색 세 가지: 밝게 · 그라파이트 · 어둡게 (사용자 10-31 — '기기 따라'는 뺌. 옛 'system'은 지금 기기 색으로 읽음) */
@@ -9996,9 +10282,9 @@ App.next.see = function (id, day) {
     /* 주 색(체크 · 주요 단추 · '오늘' 글씨): 귤색(기본) · 파랑 · 초록 · 보라 — 사용자 10-31 22:4x '귤색 말고도 선택지' (주 색 조수 · 대비 12조합 메인이 잼) */
     var accent = App.model.ACCENTS.indexOf(S.data.settings.accent) >= 0 ? S.data.settings.accent : 'tangerine';
     var vivid = App.model.vivid(S.data.settings.accentVivid);
-    var ui = App.ui();
+    var ui = App.look();
     themeNow = s + '/' + accent + '/' + vivid + '/' + ui;
-    root.setAttribute('data-ui', ui);
+    root.setAttribute('data-ui', App.ui()); root.setAttribute('data-look', ui);
     root.setAttribute('data-theme', s);
     root.style.background = bgOf(s);   /* 맨 바깥 바탕도 지금 화면 색으로 — 켤 때 색만 남아 화면 끝을 넘겨 끌면 밝은 바탕이 비치던 것 (사용자 10-31 폰 캡처) */
     if (accent === 'tangerine') root.removeAttribute('data-accent'); else root.setAttribute('data-accent', accent);
@@ -10069,7 +10355,7 @@ App.next.see = function (id, day) {
   /* ── 화면 버전 바꾸기 (사용자 12-22 '두 버전 모두를 쓸 수 있게 · 설정에서 스위칭') ──
      바뀌는 것은 settings.ui 한 칸뿐 — 할 일 기록은 읽지도 고치지도 않는다. 기다리던 체크는 먼저 저장하고, 열린 창 · 잡아 둔 줄은 정리한 뒤 바꾼다 */
   App.switchUi = function (v) {
-    if (v === App.ui() || (v !== 'next' && v !== 'classic')) return;
+    if (v === App.look() || ['classic', 'next', 'v3'].indexOf(v) < 0) return;
     App.row.flushPending(); App.sheet.closeAll(); App.row.release(); App.next.row.release(); App.next.today.reset();
     S.commit(function (d) { d.settings.ui = v; }, { keepUndo: true, carry: true });
   };
@@ -10077,16 +10363,18 @@ App.next.see = function (id, day) {
   /* ── 업데이트 뒤 처음 열 때 한 번만 '새 판' 안내 (재료 '첫 실행 · 시작 화면' 1절) ──
      바뀐 것 3~4줄 + 마지막 줄 '할 일 기록은 그대로예요', [확인] 한 번. 처음 깐 사람에게는 띄우지 않는다(이번 판을 이미 본 것으로).
      새 판을 낼 때: NEWS_ID를 올리고 lang의 news.lines를 그 판의 말로 바꾼다 */
-  var NEWS_ID = '2026-12-22';   /* 12-22 판: 화면을 새로 만듦 + 설정에서 이전 버전으로 돌아가기. 옛 11-16 판: 다른 날에서 가져오기 · 할 일 하나 복사(여자친구 요청)를 맨 앞에 — v0.1.112 · 113을 이미 깔아 11-15 안내를 본 사람에게도 다시 보이게 번호를 올림. 옛 11-15 판: 한 일 넘겨 보기 · 설정 나눔(화면 · 일반) · 지운 항목 자리 · 새 아이콘 (옛 '2026-11-03' = 기간 · 알림 · 세 단 캘린더 · 적던 글 남김) */
+  var NEWS_ID = '2026-12-24';   /* 12-24 판: 버전 3 + 아이패드 달력 두 칸. 쓰던 버전은 그대로 두고 이 창의 단추를 눌러야만 바뀐다. 옛 12-22 판: 화면을 새로 만듦 + 설정에서 이전 버전으로 돌아가기. 옛 11-16 판: 다른 날에서 가져오기 · 할 일 하나 복사(여자친구 요청)를 맨 앞에 — v0.1.112 · 113을 이미 깔아 11-15 안내를 본 사람에게도 다시 보이게 번호를 올림. 옛 11-15 판: 한 일 넘겨 보기 · 설정 나눔(화면 · 일반) · 지운 항목 자리 · 새 아이콘 (옛 '2026-11-03' = 기간 · 알림 · 세 단 캘린더 · 적던 글 남김) */
   function whatsNew() {
     var st = S.data.settings;
     if (!st.onboarded) { if (st.seenNews !== NEWS_ID) S.commit(function (d) { d.settings.seenNews = NEWS_ID; }, { keepUndo: true, carry: true }); return; }
     if (st.seenNews === NEWS_ID) return;
+    if (App.look() === 'v3') { seen(); return; }
     var lines = t('news.lines').split('|');
     var s = App.sheet.open({ title: t('news.title'), onClose: seen, content: function (body) {
       body.appendChild(h('ul.news-list', lines.map(function (x) { return h('li', x); })));
       body.appendChild(h('p.news-keep', t('news.keep')));
-      body.appendChild(h('button.btn.primary.block.mt', { type: 'button', onclick: function () { s.close(); } }, t('common.ok')));
+      body.appendChild(h('button.btn.primary.block.mt', { type: 'button', onclick: function () { s.close(); App.switchUi('v3'); } }, t('news.try')));
+      body.appendChild(h('button.btn.block.mt', { type: 'button', onclick: function () { s.close(); } }, t('news.stay')));
     } });
     function seen() { S.commit(function (d) { d.settings.seenNews = NEWS_ID; }, { keepUndo: true, carry: true }); }
   }
