@@ -1723,6 +1723,12 @@ html[data-ui="next"] .is-two > .nx-pn { grid-column: 2; grid-row: 1 / -1; positi
 html[data-ui="next"] .nx-go { display: none; min-height: 44px; padding: 0 10px; font-size: .9375rem; font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
 html[data-ui="next"] .is-big:not(.is-two) .nx-go:not(.is-off) { display: block; }
 html[data-ui="next"] .is-rest .v3-in { display: none; }
+html[data-ui="next"] .nx-cal .nx-gr.nx-gh { pointer-events: auto; }   /* 넘어오는 달의 날도 바로 눌림(12-26). 오늘 화면의 옆 날은 할 일이 있어 도착한 뒤부터 */
+/* 닿는 순간의 표시(12-26) — 결과가 나오기 전에 '눌렸다'가 먼저 보이게. 모양 · 자리는 그대로, 진하기와 크기만 */
+html[data-ui="next"] :is(.nx-gw button, .nx-wk button) .num { transition: color .18s, transform .12s; }
+html[data-ui="next"] .nx-gw button:active .num, html[data-ui="next"] .nx-sbx:active b { transform: scale(.84); }
+html[data-ui="next"]:not([data-look="v3"]) :is(.nx-wk, .nx-tabs) button:active { transform: scale(.94); }
+html[data-ui="next"] .nx-w:not(.is-lifted) .nx-tt:active, html[data-ui="next"] :is(.nx-more, .nx-link, .nx-dn, .nx-go, .nx-now-btn, .nx-cs button, .seg button, .toast-action):active { opacity: .6; }
 </style>
 <!-- 버전 3(12-24) 모양 — 모든 규칙이 html[data-look="v3"] 아래 -->
 <style>
@@ -1973,7 +1979,7 @@ html[data-look="v3"][data-theme="light"] .nx-ac .del { color: #B81D25; }   /* �
 <div id="toast" class="toast-host" aria-live="polite"></div>
 
 <!-- 불러오는 순서 = 층 순서. 아래층(core · domain)은 위층(screens)을 모른다. 설계 = 기획/기획서.md 5절 -->
-<script>window.APP_VERSION = "0.1.0 \u00b7 44ca154f";</script>
+<script>window.APP_VERSION = "0.1.0 \u00b7 725f83d8";</script>
 <script>
 /* 날짜 · id · 작은 도구. 날짜는 늘 'YYYY-MM-DD' 글자(기기 시간대 기준)로 다룬다. */
 window.App = window.App || {};
@@ -5101,16 +5107,16 @@ App.sheet = (function () {
     var opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     var openerSig = opener ? { tag: opener.tagName, label: opener.getAttribute('aria-label'), text: (opener.textContent || '').trim().slice(0, 80) } : null;
 
-    function close(silent) {
+    function close(silent, stay) {   /* stay = 끌어 내려 닫음: 창은 손에서 놓인 자리부터 마저 내려가고, 나머지(누르기 · 저장 · 초점)는 지금 다 끝남 */
       if (api.closed) return; api.closed = true;
       if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
       /* 고르기 창은 닫힌 '뒤'에 값을 저장하고 화면을 다시 그리므로, 한 박자 뒤에 찾는다 */
       setTimeout(function () { refocus(opener, openerSig); }, 60);
-      el.classList.remove('is-open'); scrim.classList.remove('is-open');
+      if (!stay) el.classList.remove('is-open'); scrim.classList.remove('is-open');
       el.style.pointerEvents = 'none'; scrim.style.pointerEvents = 'none';  /* 닫히는 중인 창이 손가락을 가로채지 않게 */
       stack = stack.filter(function (s) { return s !== api; });
       if (!stack.length) document.documentElement.style.overflow = '';
-      setTimeout(function () { el.remove(); scrim.remove(); }, 320);
+      setTimeout(function () { el.remove(); scrim.remove(); }, stay ? 600 : 320);
       if (!silent && o.onClose) o.onClose();
     }
 
@@ -5131,7 +5137,7 @@ App.sheet = (function () {
     if (o.focus) { var f = typeof o.focus === 'function' ? o.focus() : o.focus; if (f) try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } } /* 아이폰: 누른 그 순간에 바로 포커스해야 키보드가 뜬다 */
     else try { el.focus({ preventScroll: true }); } catch (e3) {}   /* 창 자체로 — 다음 Tab이 창 안 첫 단추로 (키보드가 뜨지는 않음) */
     syncKb();
-    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('is-open'); scrim.classList.add('is-open'); }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (api.closed) return; el.classList.add('is-open'); scrim.classList.add('is-open'); }); });
     return api;
   }
 
@@ -5158,41 +5164,41 @@ App.sheet = (function () {
       var v = tr.velocity(t || performance.now()), H = el.offsetHeight;
       var shut = !cancel && (dy > Math.max(90, H / 4) || (dy > 24 && v > 0.5));
       if (dy <= 0) { el.classList.remove('is-dragging'); el.style.transform = ''; return; }
-      if (shut && scrim) scrim.classList.remove('is-open');   /* 어둠막은 놓는 순간부터 걷힘 */
+      if (shut) { App.reorder.swallow(320); close(false, true); }   /* 닫기로 정해진 순간 닫힘 — 다 내려올 때까지(0.2 ~ 0.4초) 어둠막이 뒤 화면의 누름을 먹던 것 (사용자 12-26) */
       var y0 = dy, y1 = shut ? H + 24 : 0;
       /* settle은 0 → 1 사이 값과 그 구간의 px(거리)를 받음 — 속도가 없으면 --m-settle, 있으면 그 속도에 맞춘 시간 */
       going = App.motion.settle({ from: 0, to: 1, px: Math.abs(y1 - y0), velocity: shut ? Math.max(0, v) : Math.max(0, -v),
         onFrame: function (f) { el.style.transform = 'translateY(' + (y0 + (y1 - y0) * f) + 'px)'; },
         onEnd: function () {
-          going = null; el.classList.remove('is-dragging');
-          if (shut) close();   /* 다 내려간 자리 그대로 닫음(다시 움직이지 않게 transform은 둠) */
-          else el.style.transform = '';
+          going = null; if (shut) return; el.classList.remove('is-dragging'); el.style.transform = '';
         } });
     }
     /* ① 손잡이 · 머리 */
-    var y0 = null;
-    function down(e) { if (!narrow() || e.target.closest('button,input,textarea')) return; y0 = e.clientY; begin(e.clientY, e.timeStamp); this.setPointerCapture && this.setPointerCapture(e.pointerId); }
-    function move(e) { if (y0 == null) return; follow(e.clientY - y0, e.clientY, e.timeStamp); }
-    function up(e) { if (y0 == null) return; y0 = null; finish(e.type === 'pointercancel', e.timeStamp); }
+    var y0 = null, pid = null;
+    function down(e) { if (!e.isPrimary || on || !narrow() || e.target.closest('button,input,textarea')) return; pid = e.pointerId; y0 = e.clientY; begin(e.clientY, e.timeStamp); this.setPointerCapture && this.setPointerCapture(e.pointerId); }
+    function move(e) { if (y0 == null || e.pointerId !== pid) return; follow(e.clientY - y0, e.clientY, e.timeStamp); }
+    function up(e) { if (y0 == null || e.pointerId !== pid) return; y0 = null; finish(e.type === 'pointercancel', e.timeStamp); }
     [grip, head].forEach(function (t) { t.addEventListener('pointerdown', down); t.addEventListener('pointermove', move); t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up); });
     /* ② 창 안 — 터치만(마우스 · 펜으로 창 안을 끌면 글 고르기 · 스크롤 그대로). 스크롤을 막아야 해서 passive: false */
-    var SLOP = 10, ty0 = null, tx0 = 0, state = 0, tTarget = null;   /* state 0 = 아직 모름 · 1 = 창 끌기 · -1 = 이번 손짓은 스크롤 등(끝까지 안 건드림) */
+    var SLOP = 10, ty0 = null, tx0 = 0, tid = null, state = 0, tTarget = null;   /* state 0 = 아직 모름 · 1 = 창 끌기 · -1 = 이번 손짓은 스크롤 등(끝까지 안 건드림) */
     function atTop(target) {   /* 손 댄 곳부터 창 안까지 세로로 스크롤되는 칸이 모두 맨 위인지 */
       for (var n = target; n && n !== el; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && n.scrollTop > 0 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return false;
       return true;
     }
     body.addEventListener('touchstart', function (e) {
-      ty0 = null; state = 0;
+      if (on && (e.touches.length > 1 || state !== 1)) return;   /* 끄는 중 둘째 손가락 — 여기서 지우면 창이 내려오다 만 채 굳음 */
+      if (on) finish(true, e.timeStamp); ty0 = null; state = 0;
       if (!narrow() || e.touches.length !== 1 || on) return;
       var tg = e.target;
       if (tg.closest(OWN_GESTURE) || busyHere(tg)) return;
       if (!atTop(tg)) return;
-      ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; tTarget = tg;
+      tid = e.touches[0].identifier; ty0 = e.touches[0].clientY; tx0 = e.touches[0].clientX; tTarget = tg;
       body.addEventListener('touchmove', tMove, { passive: false });   /* 조건을 통과한 손짓 동안만 — 평소 스크롤 시작이 메인 스레드를 기다리지 않게 (4차 3) */
     }, { passive: true });
+    function mine(l) { return Array.prototype.filter.call(l, function (c) { return c.identifier === tid; })[0]; }
     function tMove(e) {
       if (ty0 == null || state < 0) { body.removeEventListener('touchmove', tMove); return; }
-      var tc = e.touches[0], d = tc.clientY - ty0, dx = tc.clientX - tx0;
+      var tc = mine(e.touches); if (!tc) return; var d = tc.clientY - ty0, dx = tc.clientX - tx0;
       if (state === 0) {
         if (d < 0 && -d >= Math.abs(dx)) { state = -1; return; }   /* 위로 = 그냥 스크롤(바로 넘김) */
         if (Math.abs(d) < SLOP && Math.abs(dx) < SLOP) {
@@ -5209,7 +5215,7 @@ App.sheet = (function () {
       if (e.cancelable) e.preventDefault();   /* 창이 내려오는 동안 안쪽이 같이 끌리거나 튕기지 않게 */
       follow(tc.clientY - ty0, tc.clientY, e.timeStamp);
     }
-    function tEnd(e) { body.removeEventListener('touchmove', tMove); if (state === 1) finish(e.type === 'touchcancel', e.timeStamp); ty0 = null; state = 0; }
+    function tEnd(e) { if (mine(e.touches)) return; body.removeEventListener('touchmove', tMove); if (state === 1) finish(e.type === 'touchcancel', e.timeStamp); ty0 = null; state = 0; }
     body.addEventListener('touchend', tEnd); body.addEventListener('touchcancel', tEnd);
   }
 
@@ -5730,12 +5736,12 @@ App.pickers = (function () {
     function close() {
       if (!viewer) return; viewer = null;
       if (!opened) { if (back.parentNode) back.parentNode.removeChild(back); return; }
-      back.classList.remove('is-open'); pic.style.transform = from();
-      setTimeout(function () { if (fromEl) fromEl.style.visibility = ''; if (back.parentNode) back.parentNode.removeChild(back); }, 320);
+      back.style.pointerEvents = 'none'; back.classList.remove('is-open'); pic.style.transform = from();
+      setTimeout(function () { if (fromEl && !viewer) fromEl.style.visibility = ''; if (back.parentNode) back.parentNode.removeChild(back); }, 320);
     }
     var y0 = null;
     back.addEventListener('pointerdown', function (e) { y0 = e.clientY; });
-    back.addEventListener('pointerup', function (e) { if (y0 != null && e.clientY - y0 > 60) close(); y0 = null; });
+    back.addEventListener('pointerup', function (e) { if (y0 != null && e.clientY - y0 > 60) { App.reorder.swallow(320); close(); } y0 = null; });
     back.addEventListener('click', close);
     viewer = { close: close };
   };
@@ -5834,13 +5840,17 @@ App.pickers = (function () {
 App.reorder = (function () {
   'use strict';
   var HOLD = 480, MOVE_CANCEL = 8, SLOP = 10, MOUSE_SLOP = 5;
-  var swallowUntil = 0, drag = null;
+  var swallowUntil = 0, again = false, down = false, held = false, drag = null, settling = null;
 
-  /* 손을 뗀 직후 따라오는 누르기(click)를 삼킴 — 메뉴가 뜬 누름 · 끌기 뒤에 자세히 창이 또 열리지 않게 */
-  function swallow(ms) { swallowUntil = Date.now() + (ms || 450); }
-  function busy() { return Date.now() < swallowUntil || !!drag; }
-  function dragging() { return !!drag; }
-
+  /* 손짓에 딸려 오는 누르기(click)를 삼킴 — 메뉴가 뜬 누름 · 끌기 뒤에 자세히 창이 또 열리지 않게.
+     막는 것은 그 손짓에 딸린 것뿐이다: 그 뒤 새로 누르기 시작하면 busy는 바로 풀리고, 그 손을 뗄 때 막음도 끝난다(그 사이에 온 click은 늦게 온 옛것) — 시간으로 모두 막으면 이어 누른 것까지 사라져 두 번 눌러야 했다(사용자 12-26). ms는 새 누름이 없을 때의 끝.
+     손이 닿은 채 켜졌으면(꾹 누르기) 손을 뗀 때부터 다시 셈 */
+  function swallow(ms) { swallowUntil = Date.now() + (ms || 450); again = false; held = down; }
+  function blocking() { return Date.now() < swallowUntil || !!drag; }
+  function busy() { return Date.now() < swallowUntil && !again || !!drag; }
+  function dragging() { return !!drag || !!settling; }
+  document.addEventListener('pointerdown', function (e) { if (!e.isPrimary) return; down = true; held = false; again = Date.now() < swallowUntil; }, true);
+  ['pointerup', 'pointercancel'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!e.isPrimary) return; down = false; if (held) { held = false; swallowUntil = Date.now() + 350; } else if (again) { again = false; swallowUntil = 0; } }, true); });
   /* ── 휴지통에 끌어 놓아 지우기 (사용자 11-01 '꾹 누른 끌기 상태에서 지울 수 있게 · 실수로 지워질 만큼 쉽지는 않게' → 지우기 조수 안) ──
      줄이 들리면 아래 가운데 + 자리가 휴지통으로 바뀐다(+가 돌며 사라지고 그 자리에 휴지통). 손가락이 휴지통 둘레에 들어가면 진동 + 휴지통이 커지고 '놓으면 지워요',
      거기서 떼면 지움(되돌리기 띠) · 벗어나면 원래대로. 순서를 못 바꾸는 줄(시간 정한 일 · 지난 날)도 휴지통 쪽으로는 끌 수 있다.
@@ -5886,7 +5896,7 @@ App.reorder = (function () {
 
   function bind(el, wrap, o) {
     var timer = null, x0 = 0, y0 = 0, lifted = false, touching = false, mouse = false, pid = null, free = false, armed = false;
-    function canDrag() { return wrap.hasAttribute('data-drag') && groupOf(wrap.parentNode).length > 1; }
+    function canDrag() { return !settling && wrap.hasAttribute('data-drag') && groupOf(wrap.parentNode).length > 1; }
     function clearTimer() { clearTimeout(timer); timer = null; }
     function lift() {
       timer = null; lifted = true;
@@ -5914,6 +5924,7 @@ App.reorder = (function () {
     }
 
     el.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary || drag) return;   /* 첫 손가락만 — 휴지통 위에 든 채 다른 손가락이 스쳤다 떼면 지워지던 것 */
       pid = e.pointerId; x0 = e.clientX; y0 = e.clientY;
       /* 마우스도 꾹(0.48초) 누르면 손가락과 같이 들림 → 떼면 메뉴 (PC에서 꾹 눌렀다 떼면 자세히 창이 열리던 것 · 사용자 10-31). 눌러서 바로 움직이면 끌기 */
       /* 누르는 순간부터 이 줄이 마우스를 붙잡음 — 아주 빠르게 휙 끌어 첫 움직임이 다른 줄 위에서 나도 이 줄이 받게 */
@@ -5921,7 +5932,7 @@ App.reorder = (function () {
       touching = true; clearTimer(); timer = setTimeout(lift, HOLD);
     });
     el.addEventListener('pointermove', function (e) {
-      var dx = Math.abs(e.clientX - x0), dy = Math.abs(e.clientY - y0);
+      if (e.pointerId !== pid) return; var dx = Math.abs(e.clientX - x0), dy = Math.abs(e.clientY - y0);
       if (drag && drag.el === el) { move(e.clientY); track(e); return; }
       if (free) { wrap.style.transform = 'translate3d(' + (e.clientX - x0) + 'px,' + (e.clientY - y0) + 'px,0)'; track(e); return; }
       if (mouse) {
@@ -5939,8 +5950,8 @@ App.reorder = (function () {
     function goFree() { if (!o.onDelete) return; free = true; wrap.classList.add('is-free'); }
     /* 들린 뒤에는 화면이 같이 밀리지 않게 (아이폰 사파리 · 안드로이드 웹뷰는 수동이 아닌 touchmove에서만 막을 수 있음) */
     el.addEventListener('touchmove', function (e) { if (lifted || (drag && drag.el === el)) e.preventDefault(); }, { passive: false });
-    function up() {
-      clearTimer();
+    function up(e) {
+      if (e.pointerId !== pid) return; pid = null; clearTimer();
       if (armed && o.onDelete) trashIt();
       else if (drag && drag.el === el) { end(); lifted = false; hideTrash(); }
       else if (free) { swallow(); drop(); }   /* 휴지통 밖에 놓음 = 아무 일 없이 제자리 */
@@ -5948,9 +5959,9 @@ App.reorder = (function () {
       touching = false; mouse = false;
     }
     el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', function () { clearTimer(); if (drag && drag.el === el) cancel(); drop(); lifted = false; touching = false; mouse = false; });
+    el.addEventListener('pointercancel', function (e) { if (e.pointerId !== pid) return; pid = null; clearTimer(); if (drag && drag.el === el) cancel(); drop(); lifted = false; touching = false; mouse = false; });
     /* 줄 밀기(next/row.js)가 손짓을 가져가면 손 뗌이 여기로 안 옴 → 여기서 그만둠. 안 그러면 마우스가 '누른 채'로 남아 나중에 스치기만 해도 줄이 들림 (12-25). 들기 · 끌기 중에는 lifted가 먼저 켜져 있어 그대로 */
-    el.addEventListener('lostpointercapture', function () { if (!lifted && !drag) { clearTimer(); touching = false; mouse = false; } });
+    el.addEventListener('lostpointercapture', function (e) { if (e.pointerId === pid && !lifted && !drag) { clearTimer(); touching = false; mouse = false; } });
     /* 오른쪽 클릭 · 메뉴 키는 바로 메뉴. 안드로이드 길게 누르기도 contextmenu를 보내지만 그때는 위의 꾹 누르기가 맡음 */
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); if (touching || drag) return; clearTimer(); menu(); });
     el.addEventListener('keydown', function (e) {
@@ -5961,10 +5972,10 @@ App.reorder = (function () {
     });
   }
 
-  /* 손을 뗀 직후 따라오는 누르기는 앱 어디에서든 삼킨다 — 휴지통 · 아래 탭 위에서 손을 떼면 그 누르기가 + · 탭 · 달력 칸으로 가던 길 (지우기 조수 ③).
-     열린 창(메뉴 · 고르기) 안의 누르기는 그대로 */
+  /* 손을 뗀 직후 따라오는 누르기는 앱 어디에서든 삼킨다 — 휴지통 · 아래 탭 위에서 손을 떼면 그 누르기가 + · 탭 · 달력 칸 · 막 뜬 '되돌리기'로 가던 길 (지우기 조수 ③).
+     새로 누른 것은 어디서든 바로 됨(위 swallow) */
   document.addEventListener('click', function (e) {
-    if (busy() && !(e.target.closest && e.target.closest('.sheet, .toast'))) { e.preventDefault(); e.stopPropagation(); }   /* 띠의 '되돌리기'는 손 뗀 자리 위가 아니라 바로 눌러도 됨 */
+    if (blocking() && (e.detail || !(e.target.closest && e.target.closest('.sheet, .toast')))) { e.preventDefault(); e.stopPropagation(); }   /* 키보드 · 코드의 누르기(detail 0)는 창 · 띠에서 그대로 */
   }, true);
   /* 들린 동안 줄이 다시 그려져 화면에서 빠지면(자정 · 다른 탭 저장 등) 그 줄은 손 뗌을 못 받는다 → 문서가 받아서 남은 끌기 · 휴지통 · 숨긴 +를 치움
      (끌기 상태가 남으면 모든 누르기가 삼켜지고 +가 숨은 채로 남던 길 · 지우기 조수 재판정 2번) */
@@ -6040,17 +6051,17 @@ App.reorder = (function () {
     else for (k = t; k < i; k++) off -= d.r[k].height;
     d.wrap.classList.add('is-settling');
     d.wrap.style.transform = 'translateY(' + off + 'px)';
-    swallow(600);
+    swallow(600); drag = null; settling = d;   /* 놓은 줄이 자리로 가는 0.17초 — 다른 누름은 바로 받고, 새 끌기만 기다림(옛 차례로 저장되지 않게) */
     setTimeout(function () {
-      drag = null;
+      function tidy() { settling = null; clean(d); }
       if (t !== i) {
         var ids = idsOf(d.g), id = ids.splice(i, 1)[0];
         ids.splice(t, 0, id);
         App.platform.haptic.tap();
         d.o.onDrop(ids, id);
-        App.render.now();   /* 새 순서를 먼저 그리고 나서 옛 줄을 정리 — 옛 순서가 한 프레임 비치지 않게 (모션 점검원) */
+        App.whenFree(function () { App.render.now(); tidy(); }); return;   /* 새 순서를 먼저 그리고 나서 옛 줄을 정리 — 옛 순서가 한 프레임 비치지 않게 (모션 점검원). 그새 누르고 있으면 뗀 뒤에 */
       }
-      clean(d);
+      tidy();
     }, 170);
   }
   function cancel() { var d = drag; if (!d) return; drag = null; clean(d); }
@@ -6149,11 +6160,11 @@ App.motion = (function () {
      takeMoved(): 방금 끌었으면 true를 한 번 돌려줌 — 끌고 난 뒤 따라오는 click을 삼킬 때 */
   function drag(el, o) {
     var key = o.axis === 'x' ? 'clientX' : 'clientY', slop = o.slop == null ? 6 : o.slop;
-    var pid = null, p0 = 0, d = 0, moved = false, lastMoved = false, tr = tracker();
+    var pid = null, p0 = 0, d = 0, moved = false, lastMoved = false, late = 0, tr = tracker();
     el.addEventListener('pointerdown', function (e) {
       if (pid != null || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;   /* 두 번째 손가락 · 오른쪽/가운데 단추는 무시 */
       if (o.canStart && o.canStart(e) === false) return;
-      pid = e.pointerId; p0 = e[key]; d = 0; moved = false; lastMoved = false; tr.reset(); tr.add(p0, e.timeStamp);
+      pid = e.pointerId; p0 = e[key]; d = 0; moved = false; lastMoved = false; clearTimeout(late); tr.reset(); tr.add(p0, e.timeStamp);
       try { el.setPointerCapture(pid); } catch (er) {}
       if (o.onDown) o.onDown(e);
     });
@@ -6166,7 +6177,7 @@ App.motion = (function () {
     function up(e, cancel) {
       if (pid == null || e.pointerId !== pid) return;
       pid = null; lastMoved = moved;
-      if (moved) setTimeout(function () { lastMoved = false; }, 350);   /* 따라오는 click이 없었으면(취소 등) 나중의 키보드 누르기를 삼키지 않게 */
+      if (moved) late = setTimeout(function () { lastMoved = false; }, 350);   /* 따라오는 click이 없었으면(취소 등) 나중의 키보드 누르기를 삼키지 않게 */
       if (o.onEnd) o.onEnd({ moved: moved, delta: d, velocity: moved ? tr.velocity(e.timeStamp || performance.now()) : 0, cancel: cancel });
     }
     el.addEventListener('pointerup', function (e) { up(e, false); });
@@ -6415,11 +6426,11 @@ App.row = (function () {
   function longPress(el, fn) {
     var timer = null, x0 = 0, y0 = 0, fired = false, firedAt = 0, touching = false;
     /* fn()이 false면(열 메뉴가 없음 — 끝낸 반복 회차) 진동 · 누르기 막기 없이 그냥 둔다 → 손을 떼면 평소처럼 자세히 창이 열림 (4호 재확인 새 문제) */
-    function fire() { timer = null; if (Date.now() - firedAt < 700) return; if (fn() === false) return; fired = true; firedAt = Date.now(); menuAt = Date.now() + 2000;   /* 손 뗌 신호가 안 와도(누른 채 줄이 다시 그려짐) 2초 뒤엔 풀림 (2호 재확인) */ App.platform.haptic.tap(); }
+    function fire() { timer = null; if (!el.isConnected) return;   /* 누르는 새 다시 그려져 없어진 칸 — 보이지 않는 날로 창이 열리지 않게 */ if (Date.now() - firedAt < 700) return; if (fn() === false) return; fired = true; firedAt = Date.now(); menuAt = Date.now() + 2000;   /* 손 뗌 신호가 안 와도(누른 채 줄이 다시 그려짐) 2초 뒤엔 풀림 (2호 재확인) */ App.platform.haptic.tap(); }
     function stop() { clearTimeout(timer); timer = null; }
     function release() { stop(); touching = false; if (fired) { fired = false; menuAt = Date.now() + 450; } }
     el.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse') return;
+      if (e.pointerType === 'mouse' || !e.isPrimary) return;
       touching = true; x0 = e.clientX; y0 = e.clientY; stop(); timer = setTimeout(fire, 480);
     });
     el.addEventListener('pointermove', function (e) { if (timer && (Math.abs(e.clientX - x0) > 8 || Math.abs(e.clientY - y0) > 8)) stop(); });
@@ -6778,7 +6789,8 @@ App.row = (function () {
   /* '이번만 옮기기' — 꾹 메뉴 · 자세히 창이 같이 씀. key = 원래 날, day = 옮길 날(원래 날이면 되돌림) */
   /* after = 옮긴 뒤 · 되돌린 뒤 다시 그릴 것(자세히 창의 '회차 ○일' 줄 — 되돌려도 옮긴 날로 남던 것 · 28호) */
   function moveOccurrence(task, key, day, after) {
-    S.commit(function (d) { T.moveOnce(d, task.id, key, day); }, { undo: true });
+    var moved; S.commit(function (d) { moved = T.moveOnce(d, task.id, key, day); }, { undo: true });
+    if (!moved) { App.render(); return; }   /* 그새 끝낸 회차 — 옮기지 않았는데 '옮겼어요'가 뜨지 않게 */
     App.toast.show(day === key ? t('move.back') : t('move.done', { date: I.relDayIn(day) }), { action: t('common.undo'), onAction: function () { S.undo(); if (after) after(); } });
   }
   function pickOccurrence(task, key, shown, after) {
@@ -7684,6 +7696,7 @@ App.screens.calendar = (function () {
     function detach() { panel.removeEventListener('touchmove', move); if (pulling === 'panel') pulling = false; }   /* 남이 쥔 소유는 지우지 않음 (재검토 3) */
     function stop() { if (state !== 1) unprep(); state = -1; detach(); }
     panel.addEventListener('touchstart', function (e) {
+      if (state === 1 && e.touches.length > 1) return;   /* 끄는 중 둘째 손가락 — 여기서 지우면 달력이 벌어진 채 굳음 (12-26) */
       y0 = null; state = 0; prepped = null; downs = 0; lastD = 0;
       if (e.touches.length !== 1 || !usable() || pulling || panel.scrollTop > 0 || window.scrollY > 0 || morph) return;   /* 다른 손짓이 쥐고 있으면 끼어들지 않음 */
       tg = e.target; if (tg.closest('input,textarea,select,[contenteditable],.day-head') || busyHere(tg)) return;   /* 머리는 머리 끌기가 맡음 */
@@ -8101,7 +8114,7 @@ App.detail = (function () {
     title.addEventListener('input', function () { App.dom.autosize(title); titleSoon(); });
     title.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); title.blur(); } });
     /* 나갈 때 칸 글도 저장된 모양(여러 줄 → 한 줄)으로 — 창에선 여러 줄 · 목록에선 한 줄로 다르게 보이던 것 (구역 3) */
-    title.addEventListener('blur', function () { saveTitle(); if (cur() && title.value !== cur().title) { title.value = cur().title; App.dom.autosize(title); } });
+    title.addEventListener('blur', function () { saveTitle(); if (cur() && title.value !== cur().title) { title.value = cur().title; App.dom.autosize(title); } if (headLater) App.whenFree(function () { if (cur()) drawHead(); }); });
     note.addEventListener('blur', saveNote);
     note.addEventListener('input', function () { App.dom.autosize(note); noteSoon(); });
 
@@ -8114,7 +8127,8 @@ App.detail = (function () {
         App.row.pendCheck(id, key, will, 200, function () { App.whenFree(draw); });   /* 0.2초 뒤 보인 그대로 저장 · 그 사이 또 누르면 원래대로(저장 안 함) · 바로 세부 할 일을 누르는 중이면 다시 그리기는 손 뗀 뒤 (10호 재확인) */   /* 바로 세부 할 일을 누르는 중이면 손을 뗀 뒤 (10호 재확인) */
       });
       [headBox, subsBox].forEach(function (b) { b.style.setProperty('--tc', App.next.col(tk)); });   /* 목록 색 — 버전 3에서만 쓰임(css/v3.css) */
-      App.dom.clear(headBox);
+      if (document.activeElement === title && headBox.contains(title)) { headLater = true; return; }   /* 제목을 쓰는 중이면 키보드가 닫히지 않게 나올 때 */
+      headLater = false; App.dom.clear(headBox);
       headBox.appendChild(h('div.detail-head' + (done ? '.is-done' : ''), check, title));
       if (tk.repeat) {
         /* 회차 줄: 보이는 날 = 옮겼으면 옮긴 날(열쇠는 원래 날) · '이번만 옮기기'(고를 날이 있을 때) · '이번만 건너뛰기' (22호) */
@@ -8136,9 +8150,11 @@ App.detail = (function () {
     /* '세부 할 일 넣기' 칸은 창을 여는 동안 한 번만 만들고, 다시 그릴 때는 그 위의 세부 줄만 바꿔 끼운다.
        칸까지 새로 만들면 초점이 있던 입력 칸이 사라져 아이폰 키보드가 내려갔다 새 칸에서 다시 올라오며 화면이 번쩍였음 —
        엔터(완료)로 세부를 넣고 다음 줄을 이어 쓸 때마다 (사용자 11-02 아이폰). 같은 칸이 초점을 그대로 지니면 키보드가 움직이지 않음 */
-    var addRow = null;
+    var addRow = null, subsLater = false, headLater = false;
+    function subsSoon() { App.whenFree(function () { if (cur()) drawSubs(); }); }   /* 칸에서 나오게 한 그 누름이 끝난 뒤 — 누르는 새 줄이 늘고 줄면 아래 단추가 밀려 옆 단추가 눌림 (12-26) */
     function drawSubs() {
-      var tk = cur();
+      var a = document.activeElement; if (a && a.classList.contains('sub-input') && !a.classList.contains('is-new') && subsBox.contains(a)) { subsLater = true; return; }   /* 이름을 고치는 중이면 칸 · 키보드를 그대로 두고, 나올 때 */
+      subsLater = false; var tk = cur();
       if (!addRow) addRow = makeAddRow();
       [].slice.call(subsBox.children).forEach(function (c) { if (c !== addRow) subsBox.removeChild(c); });
       if (addRow.parentNode !== subsBox) subsBox.appendChild(addRow);
@@ -8175,10 +8191,11 @@ App.detail = (function () {
           var v = input.value.trim();
           /* 비운 채 앱을 떠나서 생긴 blur(전화 · 알림 · 홈)면 지우지 않고 원래 이름 — 할 일 제목과 같은 규칙. 지우기는 사용자가 비우고 직접 나갈 때만 (20호) */
           if (!v && (App.leaving || document.hidden)) { input.value = s.title; if (input.parentNode === line) line.replaceChild(label, input); return; }
-          if (!v) { removeSub(s); return; }
+          if (!v) { App.whenFree(function () { if (cur() && !cur().deletedAt) removeSub(s); }); return; }
           if (v !== s.title) S.commit(function (d) { T.renameSub(d, id, s.id, v); }, { keepUndo: true, carry: true });   /* 이름 고침은 값만 바꿈 — 쓰는 중 저장(renameSoon)과 같게. 창이 닫히며 생긴 이 저장이 되돌리기 칸을 비워, 바로 뒤 '되돌리기' 띠가 헛돌던 것 (20호 참고) */
           label.textContent = v; label.setAttribute('aria-label', v + ', ' + t('common.edit')); c.setAttribute('aria-label', v);
           if (input.parentNode === line) line.replaceChild(label, input);   /* 고치기를 마치면 다시 글자 줄(끌 수 있게) */
+          if (subsLater) subsSoon();
         });
         subsBox.insertBefore(line, addRow);
       });
@@ -8195,7 +8212,7 @@ App.detail = (function () {
           try { add.scrollIntoView({ block: 'nearest' }); } catch (x) {}   /* 위에 줄이 하나 끼면 칸이 밀려 창 아래로 숨던 것 — 필요할 때만 그만큼 (구역 3) */
         }
       });
-      add.addEventListener('blur', function () { var v = add.value.trim(); if (v) { add.value = ''; S.commit(function (d) { T.addSub(d, id, v); }); drawSubs(); } });
+      add.addEventListener('blur', function () { var v = add.value.trim(); if (v) { add.value = ''; S.commit(function (d) { T.addSub(d, id, v); }); subsSoon(); } });
       /* 여러 줄을 붙여 넣으면 줄마다 세부 할 일 (레시피 재료 · 준비물 목록) */
       add.addEventListener('paste', function (e) {
         var text = (e.clipboardData || { getData: function () { return ''; } }).getData('text');
@@ -9271,10 +9288,10 @@ App.next = (function () {
   N.wide = function () { var w = window.innerWidth, H = window.innerHeight + (App.viewport ? App.viewport.lift() : 0); return H >= 560 && (w >= 1100 || (w >= 1000 && w > H)); };
   N.calm = function () { return App.motion.reduced(); };
   N.anim = function (el, kf, o) {
-    if (!el || N.calm() || !el.animate || document.hidden) return { finished: Promise.resolve() };
+    if (!el || N.calm() || !el.animate || document.hidden) return { finished: Promise.resolve(), cancel: function () {} };
     var a = el.animate(kf, Object.assign({ fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }, o));
     /* 움직임 뒤에 이어질 일(저장 · 창 닫기 · 알림)은 움직임이 멈춰 있어도(화면 꺼짐 · 절전) 제 시간에 반드시 이어진다 */
-    return { finished: new Promise(function (r) { a.onfinish = a.oncancel = r; setTimeout(r, (o.duration || 0) + (o.delay || 0) + 160); }) };
+    return { cancel: function () { a.cancel(); }, finished: new Promise(function (r) { a.onfinish = a.oncancel = r; setTimeout(r, (o.duration || 0) + (o.delay || 0) + 160); }) };
   };
   N.kid = function (it) { return it.task.id + '|' + it.key; };
   N.col = function (task) { var l = task.listId && T.list(S.data, task.listId); return 'var(--c-' + (l && !l.deletedAt ? l.color : 'none') + ')'; };
@@ -9304,7 +9321,8 @@ App.next = (function () {
   /* ── 옆으로 넘기기(오늘 = 날 · 달력 = 달) ── 옆 장을 곁에 붙여 두고 손가락을 1:1로 따라오다, 놓으면 그 속도를 이어받아 마저 간다(App.motion.settle · 옮기는 것은 transform뿐).
      넘어간 뒤 진짜 다시 그리기는 손을 뗀 다음 한 번. 같은 모양이라 바꿔 끼움이 보이지 않는다. 가는 중에 또 밀면 그 자리에서 이어 다음 장으로 간다(자리 번호가 쌓임).
      o = { area 손짓을 받는 곳, tracks 함께 움직이는 요소들, make(i, to) 옆 장(tracks와 같은 차례 · 없으면 null), slot(j, i) 그 요소에서 몇 번째 자리인지(기본 i), start(e) false면 안 받음,
-           placed(els) 붙인 뒤, aim(i, to) 갈 곳이 정해진 순간, commit(i, to) 다 간 뒤 } */
+           placed(els) 붙인 뒤, aim(i, to) 갈 곳이 정해진 순간, commit(i, to) 다 간 뒤, key(to) 앞뒤를 견줄 글(to 없음 = 지금 장), home() 떠났다 제자리로 돌아온 뒤 }
+     가는 중의 누름은 버리지 않는다(사용자 12-26 '왜 두 번씩 눌러야 되는거야'): seek(to)는 '몇 칸'이 아니라 '그곳'으로 — 지금 자리에서 갈 곳만 바꾸고 마지막 누름이 이긴다. to()는 지금 가고 있는 곳 */
   var live = null, later = false, GAP = 24;
   /* 아이폰: 옆으로 밀기를 잡은 뒤 손이 아래로 휘어도 화면이 세로로 끌려가며 손짓이 끊기지 않게. 잡은 동안(N.side)만 막고 평소 스크롤은 그대로 */
   N.side = false;
@@ -9312,9 +9330,9 @@ App.next = (function () {
   if (App.platform.info.isIOS) document.addEventListener('touchmove', function (e) { if (N.side && e.cancelable) e.preventDefault(); }, { passive: false });
   N.pager = function (o) {
     var tr = App.motion.tracker(), cells = {}, tos = {}, on = false, run = null, at = 0, goal = 0, x = 0, W = 0, id = null, x0 = 0, y0 = 0, base = 0, lock = false;
-    var me = { busy: function () { return o.area.isConnected && (on || !!run || at !== 0); }, go: go };
+    var me = { busy: function () { return o.area.isConnected && (on || !!run || at !== 0); }, to: function () { return me.busy() && goal ? tos[goal] || null : null; }, els: function () { return cells[goal]; }, seek: seek, finish: finish };
     function slot(j, i) { return o.slot ? o.slot(j, i) : i; }
-    function drop(i) { (cells[i] || []).forEach(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); }); delete cells[i]; }
+    function drop(i) { (cells[i] || []).forEach(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); }); delete cells[i]; delete tos[i]; }
     function put(i, to) {
       if (!i || cells[i]) return;
       var r = o.make(i, to, tos[i > 0 ? i - 1 : i + 1]); tos[i] = r.to;   /* 셋째 = 바로 안쪽 장의 갈 곳(멀리 뛰는 중에 또 눌러도 그다음 장이 맞게) */ cells[i] = r.els;
@@ -9334,11 +9352,20 @@ App.next = (function () {
     }
     function rest() {
       if (at) { App.whenFree(land); return; }
-      o.tracks.forEach(function (el) { el.style.transform = ''; }); Object.keys(cells).forEach(drop); N.flushDraw();
+      o.tracks.forEach(function (el) { el.style.transform = ''; }); Object.keys(cells).forEach(drop); if (o.home) o.home(); N.flushDraw();
     }
     function land() { if (on || run || !at || !o.area.isConnected) return; var i = at; at = 0; later = false; o.commit(i, tos[i]); }
-    /* 단추 · 날짜 누르기로 넘기기. 가는 중에 또 누르면 그다음 장으로 이어 감 */
-    function go(dir, to) { if (on) return; begin(); var i = goal + dir; if (to) Object.keys(cells).forEach(function (k) { k = +k; if (k * i > 0 && Math.abs(k) >= Math.abs(i)) { drop(k); delete tos[k]; } }); put(i, to); send(i, 0); }
+    /* 단추 · 날짜 누르기로 넘기기. 가는 중이면 그 자리에서: 떠나온 장이면 되돌아가고, 더 먼 곳이면 이어 가고, 그 사이면 그 장을 바꿔 끼움 */
+    function seek(to) {
+      if (on) return; begin(); var k = o.key(to), k0 = o.key(null), s = k > k0 ? 1 : -1, i = s;
+      if (k === k0) { send(0, 0); return; }
+      while (cells[i] && k !== o.key(tos[i]) && (k > o.key(tos[i])) === (s > 0)) i += s;
+      if (cells[i] && k === o.key(tos[i]) && to.sel === tos[i].sel) tos[i] = to;
+      else { Object.keys(cells).forEach(function (q) { q = +q; if (q * s > 0 && Math.abs(q) >= Math.abs(i)) drop(q); }); put(i, to); }
+      send(i, 0);
+    }
+    /* 남은 길을 건너뛰고 지금 바로 도착(손가락이 끌고 있으면 못 함) */
+    function finish() { if (on) return false; if (run) { run.cancel(); run = null; at = goal; } if (at) { show(-at * W); land(); } else rest(); return true; }
 
     o.area.addEventListener('pointerdown', function (e) {
       if (lock || !e.isPrimary || e.button || e.clientX < 20 || o.start(e) === false) return;
@@ -9353,12 +9380,12 @@ App.next = (function () {
         lock = N.side = true; try { o.area.setPointerCapture(id); } catch (er) {}
         begin(); on = true; base = x; x0 = e.clientX; dx = 0;   /* 문턱만큼은 빼고 따라가 첫 순간 툭 튀지 않게 */
       }
-      var v = base + dx, p = -v / W; put(Math.floor(p)); put(Math.ceil(p)); show(v);
+      var v = base + dx, p = -v / W; for (var k = 1; k <= Math.ceil(p); k++) put(k); for (k = -1; k >= Math.floor(p); k--) put(k); show(v);   /* 안쪽 장부터 — 바깥 장의 갈 곳은 안쪽에서 나온다 */
     });
     function up(e, cancel) {
       if (id == null || e.pointerId !== id) return; id = null; if (!lock) return; lock = N.side = false; on = false; App.reorder.swallow(320);
-      var v = cancel ? 0 : tr.velocity(e.timeStamp), g = x - base, d = -x / W - goal, i = goal;
-      if (!cancel) { if (Math.abs(v) > .35) { if (v * g > 0) i = goal + (v < 0 ? 1 : -1); } else if (Math.abs(d) > .28) i = goal + (d > 0 ? 1 : -1); }
+      var v = cancel ? 0 : tr.velocity(e.timeStamp), g = x - base, p = -x / W, i = goal;
+      if (!cancel) { if (Math.abs(v) > .35) { if (v * g > 0) i = goal + (v < 0 ? 1 : -1); } else i = Math.abs(g) < 10 ? Math.round(p) : g < 0 ? (p - Math.floor(p) > .28 ? Math.ceil(p) : Math.floor(p)) : (Math.ceil(p) - p > .28 ? Math.floor(p) : Math.ceil(p)); }   /* 민 쪽으로 .28장 — 가는 중에 잡았다 가만히 놓으면 가까운 장 */
       send(i, v * (-i * W - x) > 0 ? v : 0);
     }
     o.area.addEventListener('pointerup', function (e) { up(e, false); });
@@ -9368,7 +9395,7 @@ App.next = (function () {
   };
   /* 넘기는 중 · 달력 단이 움직이는 중에 온 다시 그리기는 미뤘다가 끝날 때 한 번(app.js draw가 물음) */
   N.holdDraw = function () { var b = !!(live && live.busy()) || N.calendar.moving(); if (b) later = true; return b; };
-  N.flushDraw = function () { if (!later) return false; later = false; App.render.now(); return true; };
+  N.flushDraw = function () { if (!later) return false; later = false; App.whenFree(function () { if (!N.holdDraw()) App.render.now(); }); return true; };   /* 누르고 있는 칸을 갈아 끼우면 그 누름이 사라진다. 그새 또 움직이면 그 끝에 */
   N.idle = function (fn) { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 1200 }); else setTimeout(fn, 260); };
   /* 화면 그리기 갈림길 — app.js draw가 부름. 새 버전에 없는 화면(설정)은 false → 이전 화면을 새 색으로 */
   N.render = function (main, r) {
@@ -9400,13 +9427,14 @@ App.next.row = (function () {
   function settleSoon(ms) { clearTimeout(timer); timer = setTimeout(settle, ms || 1700); }
   function settle() {
     timer = null; if (!Object.keys(rest).length) return;
-    if (document.hidden || App.sheet.count || openK || App.reorder.dragging() || App.isPressing()) { settleSoon(900); return; }
+    if (document.hidden || App.sheet.count || openK || App.reorder.dragging() || App.isPressing() || N.today.turning || N.calendar.moving()) { settleSoon(900); return; }
     /* 두 걸음: 그 자리에서 먼저 낮아지고(전환) → 다 낮아진 뒤 자리를 옮긴다. 한 번에 하면 줄이 툭 작아진다 */
     var low = false;
     if (!N.calm()) Object.keys(rest).forEach(function (id) { if (rest[id] !== 1) return; rest[id] = 2; var w = find(id); if (w) { low = true; w.classList.add('is-rest'); w.classList.remove('is-next'); } });
     if (low) { settleSoon(360); return; }
     rest = {}; N.flip(App.render.now);
   }
+  document.addEventListener('scroll', function () { if (timer && Object.keys(rest).some(function (id) { return rest[id] === 1; })) settleSoon(); }, { capture: true, passive: true });   /* 훑는 중에 손 밑의 줄이 작아지지 않게 */
   function release(keepOpen) { clearTimeout(timer); timer = null; rest = {}; if (!keepOpen) { saveSub(); openK = null; } }   /* keepOpen = 앱을 잠시 떠날 때 — 펼친 줄과 적던 세부 할 일은 남김 */
 
   /* 적던 세부 할 일은 어떤 길로 나가도 넣는다(다른 곳 누르기 · 접기 · 화면 옮기기) — 버전 1 자세히 창과 같게 */
@@ -9492,8 +9520,12 @@ App.next.row = (function () {
   function moveWord(it) { if (!canMove(it)) return it.task.repeat ? t('cantMove') : ''; var tm = target(it) === U.addDays(U.today(), 1); return it.task.repeat && tm ? t('onceTomorrow') : t(tm ? 'tomorrow' : 'nextDay'); }
   /* 지난 일(반복 아님 · 마지막 날이 오늘 전)인가 — 펼친 줄에 '오늘로'도 보인다 */
   function isPast(it) { var k = it.task, a = k.date || k.due; if (k.repeat || !a || it.ended || T.isDone(k, it.key)) return false; return (k.due && k.due > a ? k.due : a) < U.today(); }
-  function push(it, to) {
-    var k = it.task, day = to || target(it), today = U.today();
+  /* 다른 줄을 누르고 있으면 뗀 뒤에(그 누름이 사라지지 않게). 그새 끝냈거나 지운 일이면 옮기지 않는다 — 저장 직전의 것을 다시 본다 */
+  function push(it, to) { App.whenFree(function () { move(it, to); }); }
+  function move(it, to) {
+    var k = T.find(S.data, it.task.id), wait = App.row.pendingWill(it.task.id, it.key), today = U.today();
+    if (!k || k.deletedAt || (wait != null ? wait : T.isDone(k, it.key))) { App.render.now(); return; }
+    var day = to || target(it);
     if (k.repeat) { App.row.moveOccurrence(k, it.key, day); return; }
     N.flip(function () {
       S.commit(function (d) {
@@ -9506,9 +9538,8 @@ App.next.row = (function () {
       App.render.now();
     });
     App.toast.show(t(day === today ? 'movedToday' : day === U.addDays(today, 1) ? 'movedTomorrow' : 'movedNext'), { action: I.t('common.undo'), onAction: function () { N.flip(function () { S.undo(); App.render.now(); }); } });
-  }
-  function swipe(it, w, r, un) {
-    var x0 = null, y0, dx = 0, on = false, id, ok, dn;
+  }  function swipe(it, w, r, un) {
+    var x0 = null, y0, dx = 0, on = false, id, ok, dn, home = null, turn = 0;
     r.addEventListener('pointerdown', function (e) { if (openK || !e.isPrimary || e.button || e.clientX < 20) return; x0 = e.clientX; y0 = e.clientY; dx = 0; on = false; id = e.pointerId; });
     r.addEventListener('pointermove', function (e) {
       if (x0 == null || e.pointerId !== id) return; var mx = e.clientX - x0, my = e.clientY - y0;
@@ -9516,18 +9547,19 @@ App.next.row = (function () {
         if (w.classList.contains('is-lifted')) { x0 = null; return; }   /* 꾹 눌러 든 줄은 순서 바꾸기 · 휴지통의 몫 */
         if (Math.abs(my) > 9 && Math.abs(my) > Math.abs(mx)) { x0 = null; return; }
         if (Math.abs(mx) < 10 || Math.abs(mx) < Math.abs(my) * 1.2) return;
-        on = N.side = true; x0 = e.clientX; mx = 0;   /* 문턱만큼은 빼고 따라가 첫 순간 툭 튀지 않게(N.pager와 같게) */ ok = canMove(it); dn = w.classList.contains('is-done'); w.classList.add('is-swipe'); try { r.setPointerCapture(id); } catch (x) {}
+        var cx = home ? new DOMMatrix(getComputedStyle(r).transform).m41 : 0; turn++; if (home) home.cancel(); home = null;   /* 돌아가던 줄을 다시 잡으면 그 자리부터 */
+        on = N.side = true; x0 = e.clientX - cx; mx = cx;   /* 문턱만큼은 빼고 따라가 첫 순간 툭 튀지 않게(N.pager와 같게) */ dn = w.classList.contains('is-done'); ok = !dn && canMove(it); w.classList.add('is-swipe'); try { r.setPointerCapture(id); } catch (x) {}
       }
       dx = (mx < 0 ? !ok : dn) ? App.motion.rubber(mx, 48) : mx;   /* 이미 끝낸 줄은 오른쪽으로 밀어도 풀리지 않음(푸는 것은 체크를 눌러서) */
       r.style.transform = 'translateX(' + dx + 'px)'; un.className = 'nx-un ' + (dx > 0 ? (dn ? '' : 'to-done') : 'to-next'); w.classList.toggle('arm', Math.abs(dx) > ARM);
     });
     function end(e, cancel) {
       if (x0 == null || e.pointerId !== id) return; x0 = null; if (!on) return; on = N.side = false; App.reorder.swallow(320);
-      var go = cancel ? 0 : dx; r.style.transform = ''; w.classList.remove('arm');
-      function tidy() { w.classList.remove('is-swipe'); un.className = 'nx-un'; }
+      var go = cancel ? 0 : dx, n = turn; r.style.transform = ''; w.classList.remove('arm');
+      function tidy() { if (n !== turn) return; home = null; w.classList.remove('is-swipe'); un.className = 'nx-un'; }
       if (go < -ARM && ok) { N.anim(r, [{ transform: 'translateX(' + go + 'px)' }, { transform: 'translateX(-104%)' }], { duration: 170, fill: 'both' }).finished.then(sent); document.addEventListener('visibilitychange', sent); return; }
       function sent() { if (!it) return; document.removeEventListener('visibilitychange', sent); var x = it; it = null; push(x); }   /* 한 번만 · 앱을 바로 떠나도 저장 */
-      N.anim(r, [{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,1.18,.36,1)' }).finished.then(tidy);
+      home = N.anim(r, [{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,1.18,.36,1)' }); home.finished.then(tidy);
       if (go > ARM) check(it, w);
     }
     r.addEventListener('pointerup', function (e) { end(e, false); }); r.addEventListener('pointercancel', function (e) { end(e, true); });
@@ -9538,9 +9570,9 @@ App.next.row = (function () {
   function find(k) { return [].filter.call(document.querySelectorAll('#main .nx-w'), function (e) { return e.getAttribute('data-k') === k; })[0]; }
   function toggle(it) {
     var id = N.kid(it), was = openK, w;
-    if (was) { shut(); if (was === id) return; } else saveSub();
+    if (was) { shut(); if (was === id) return; w = find(id); if (!w) return; } else saveSub();
     openK = id; w = find(id); if (!w) return;
-    w.querySelector('.nx-ex > div').appendChild(inside(it, w)); void w.offsetHeight; w.classList.remove('is-rest'); w.classList.add('op'); w.querySelector('.nx-tt').setAttribute('aria-expanded', 'true');
+    var bx = w.querySelector('.nx-ex > div'); App.dom.clear(bx); bx.appendChild(inside(it, w)); void w.offsetHeight; w.classList.remove('is-rest'); w.classList.add('op'); w.querySelector('.nx-tt').setAttribute('aria-expanded', 'true');
     document.getElementById('main').classList.add('has-op');
     setTimeout(function () { if (openK !== id) return; var pn = w.closest('.nx-pn'), own = pn && getComputedStyle(pn).overflowY === 'auto', b = w.getBoundingClientRect(), over = b.bottom - (window.innerHeight - (own && N.wide() ? 32 : 116)); if (over > 0) (own ? pn : window).scrollBy({ top: Math.min(over, b.top - 70), behavior: N.calm() ? 'auto' : 'smooth' }); }, 360);
   }
@@ -9593,10 +9625,13 @@ App.next.row = (function () {
       act(I.t('detail.delete'), function () { saveSub(); App.row.removeTask(k, it.key, { onDeleted: function () { subDraft = ''; openK = null; } }); }, '.del')));
     return c;
   }
-  /* 펼친 줄 밖을 누르면 그 누름은 접기에만 쓴다(다른 줄이 함께 눌리지 않게) */
+  /* 펼친 줄 밖을 누르면 그 누름은 접기에만 쓴다(다른 줄의 체크가 함께 눌리지 않게).
+     보는 곳만 바꾸는 것(다른 날 · 다른 달 · 다른 줄 펼치기 · 메뉴)은 접으면서 그대로 이어진다 — 두 번 누르지 않게 (12-26) */
   document.addEventListener('click', function (e) {
     if (!openK || App.ui() !== 'next' || App.sheet.count || !e.target.closest) return;
     if (e.target.closest('.nx-w.op, .nx-dock, .toast, .sheet, #layer') || !document.body.contains(e.target)) return;
+    if (e.target.closest('.nx-tt')) return;   /* 다른 줄 = 여기는 접히고 거기가 펼쳐짐(toggle) */
+    if (e.target.closest('.nx-wk button, .nx-gw button, .nx-mh button, .nx-acts button, .nx-now-btn, .sidebar, .fab')) { shut(); return; }
     e.stopPropagation(); e.preventDefault(); shut();
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openK && App.ui() === 'next' && !App.sheet.count && !e.isComposing) { e.preventDefault(); shut(); } });
@@ -9751,7 +9786,7 @@ App.next.today = (function () {
     try { return { h: head(S.data), w: withWeek ? week() : null, b: body(S.data) }; } finally { day = o[0]; showDone = o[1]; nextK = o[2]; }
   }
   function render(main) {
-    var d = S.data, tip = App.screens.today.installTip(d), ht, wt, bt, log = Q.doneLog(d, day); pre = {}; plan = {}; aimed = null; step = 1;
+    var d = S.data, tip = App.screens.today.installTip(d), ht, wt, bt, log = Q.doneLog(d, day); pre = {}; plan = {}; step = 1;
     scr = h('div.screen.nx.nx-day', h('header.nx-hd', ht = h('div.nx-trk', head(d)), h('span.nx-acts', N.btn('search', I.t('search.title'), App.screens.lists.search), N.btn('gear', I.t('nav.settings'), function () { App.go('settings'); }))),
       wt = h('div.nx-trk', week()), tip || null, bt = h('div.nx-trk', body(d)),
       h('div.nx-cbar', { 'aria-hidden': 'true', onclick: function () { if (!App.reorder.busy()) window.scrollTo({ top: 0, behavior: N.calm() ? 'auto' : 'smooth' }); } }, h('span', withDay(N.md(day))), h('span.nx-mini', { onclick: function (e) { e.stopPropagation(); if (log.length && !App.reorder.busy()) App.screens.today.doneSheet(day); } }, slabs(log.slice(-6), 148, 108).map(function (s, i) { return h('i', { style: { '--c': s.c, width: Math.round(s.w * .3) + 'px', bottom: 4 + i * 4 + 'px' } }); }))));
@@ -9767,15 +9802,15 @@ App.next.today = (function () {
     /* 요일 띠의 자리 번호 = 거기까지 가며 주가 바뀐 횟수 */
     function wk(i) { if (!i || !plan[i]) return 0; return plan[i].w; }
     pager = N.pager({ area: sc, tracks: tr,
-      start: function (e) { if (R.open || App.reorder.busy() || e.target.closest('.nx-w, .banner, input, textarea')) return false; step = e.target.closest('.nx-wk') ? 7 : 1; return true; },
+      start: function (e) { if (R.open || App.reorder.busy() || e.target.closest('.nx-w, .nx-cbar, .banner, input, textarea')) return false; step = e.target.closest('.nx-wk') ? 7 : 1; return true; },
       slot: function (j, i) { if (j !== 1) return i; if (plan[i]) return wk(i); return wk(i > 0 ? i - 1 : i + 1); },
       make: function (i, to, near) {
         var s = i > 0 ? 1 : -1, inn = near || day; to = to || U.addDays(inn, s * step); var ch = weekOf(to) !== weekOf(inn), x = pre[to]; plan[i] = { w: wk(i - s) + (ch ? s : 0) };
         if (!x || (ch && !x.w)) x = sheet(to, ch); delete pre[to]; return { to: to, els: [x.h, ch ? x.w : null, x.b] };
-      },
+      }, key: function (to) { return to || day; },
       /* 내려 보던 중이면 옆 날의 할 일도 줄인 머리 바로 아래부터 보이게 */
       placed: function (els) { els[2].style.top = Math.max(0, window.scrollY - bodyTop(tr[2])) + 'px'; },
-      aim: function (i, to) { aimed = to; var on = to || day; [].forEach.call(sc.querySelectorAll('.nx-wk button'), function (b) { var y = b.getAttribute('data-d') === on; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y ? 'true' : 'false'); }); },
+      aim: function (i, to) { var on = to || day; [].forEach.call(sc.querySelectorAll('.nx-wk button'), function (b) { var y = b.getAttribute('data-d') === on; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y ? 'true' : 'false'); }); },
       commit: function (i, to) {
         var want = Math.min(window.scrollY, bodyTop(tr[2])), a = document.activeElement, foc = a && a.closest && a.closest('.nx-wk'); R.release(); day = to; showDone = false; nextWas = null; App.render.now(); if (window.scrollY !== want) window.scrollTo(0, want);
         var gap = want - window.scrollY; if (gap > 1) [].forEach.call(scr.children, function (e) { if (!e.classList.contains('nx-cbar')) N.anim(e, [{ transform: 'translateY(' + -gap + 'px)' }, { transform: 'none' }], { duration: 300 }); });   /* 짧은 날이라 위로 당겨질 때 툭 튀지 않게 */
@@ -9786,13 +9821,15 @@ App.next.today = (function () {
   window.addEventListener('scroll', bar, { passive: true });
 
   function showing() { return App.routeIs('today') && !!scr && scr.isConnected; }
+  function heading() { return showing() && pager && pager.to() || day; }   /* 보는 날 — 넘어가는 중이면 가고 있는 날 */
+  function arrive() { if (showing() && pager && pager.busy()) pager.finish(); }   /* 날을 바로 정하기 전에 가던 길을 끝냄 — 안 그러면 늦게 도착한 옛 날이 덮어씀 */
   function go(to) {
-    var from = pager && pager.busy() && aimed || day; if (to === from) return;
+    if (to === heading()) return;
     if (!showing()) { day = to; showDone = false; App.go('today'); return; }
-    if (R.open) R.shut(); pager.go(to > from ? 1 : -1, to);
+    if (R.open) R.shut(); pager.seek(to);
   }
   /* '오늘'로 가는 모든 길 — 보고 있으면 넘어가고(이미 오늘이면 맨 위로), 다른 화면에서는 오늘로 연다 */
-  function home() { if (!showing()) { day = U.today(); showDone = false; App.go('today'); return; } if (day !== U.today()) go(U.today()); else window.scrollTo({ top: 0, behavior: N.calm() ? 'auto' : 'smooth' }); }
+  function home() { if (!showing()) { day = U.today(); showDone = false; App.go('today'); return; } if (heading() !== U.today()) go(U.today()); else window.scrollTo({ top: 0, behavior: N.calm() ? 'auto' : 'smooth' }); }
 
   /* 끝낸 일이 날아가 쌓이기 — 저장 뒤 다시 그려진 화면에서 제 조각을 찾아 그 자리로. 못 찾으면(다른 화면 · 다른 날에 끝냄) 조용히 그만둔다 */
   function expect(k, from, c) {
@@ -9815,8 +9852,8 @@ App.next.today = (function () {
   }
 
   return { render: render, go: go, home: home, expect: expect, spread: function () { App.screens.today.doneSheet(day); }, showing: function () { return App.routeIs('today'); },
-    back: function () { if (!App.routeIs('today')) return false; if (R.open) { R.shut(); return true; } if (day !== U.today()) { go(U.today()); return true; } return false; },
-    dayChanged: function () { day = U.today(); showDone = false; }, reset: function () { day = U.today(); lateState.open = false; showDone = anyOpen = false; }, get day() { return day; }, get turning() { return !!pager && pager.busy(); } };   /* 날이 바뀌면 늘 오늘 — 어제 보던 날에 머물면 '오늘' 탭이 오늘이 아니게 됨 */
+    back: function () { if (!App.routeIs('today')) return false; if (R.open) { R.shut(); return true; } if (day !== U.today() || heading() !== U.today()) { go(U.today()); return true; } return false; },
+    dayChanged: function () { arrive(); day = U.today(); showDone = false; }, reset: function () { arrive(); day = U.today(); lateState.open = false; showDone = anyOpen = false; }, get day() { return heading(); }, get turning() { return !!pager && pager.busy(); } };   /* 날이 바뀌면 늘 오늘 — 어제 보던 날에 머물면 '오늘' 탭이 오늘이 아니게 됨 */
 })();
 </script>
 <script>
@@ -9829,7 +9866,7 @@ App.next.calendar = (function () {
   'use strict';
   var N = App.next, h = App.dom.h, I = App.i18n, U = App.util, T = App.tasks, Q = App.query, S = App.store, R = N.row, M = App.motion, ic = App.icons.svg, t = N.t;
   var sel = U.today(), month = sel.slice(0, 7), mode = 'split', peek = false, KEY = 'todo02:calStage';
-  var scr = null, geo = null, morph = null, pager = null, pulling = null, pre = {}, paneTop = 0, focusOn = '', navs = null, afterTurn = null, drawn = '';
+  var scr = null, geo = null, morph = null, pager = null, pulling = null, pre = {}, paneTop = 0, focusOn = '', navs = null, homeThen = null, drawn = '';
   /* 큰 달력 · 반반은 이 기기에서 마지막으로 쓴 쪽으로 다시 열림(버전 1과 같은 기억). 전체 목록과 '큰 달력에서 날을 눌러 잠깐 본 반반'은 기억하지 않음 */
   try { if (localStorage.getItem(KEY) === 'big') mode = 'big'; } catch (e) {}
   function setMode(m) { var p = peek && m === 'split'; peek = false; mode = m; if (m !== 'list' && !p) try { localStorage.setItem(KEY, m); } catch (e) {} }
@@ -9887,9 +9924,8 @@ App.next.calendar = (function () {
       if (Q.forDay(d, day).some(function (it) { return it.task.priority && !Q.done(it) && Q.rare(it.task.repeat); })) low.appendChild(h('span.fg' + (out ? '.out' : ''), { style: { left: (i + 1) / 7 * 100 + '%' } }, App.row.impMark('cell', 1)));
       if (day === on) el.classList.add('has-sel');
       var b = h('button' + (tn ? '.' + tn : '') + (out ? '.out' : '') + (day === U.today() ? '.tod' : '') + (day === on ? '.sel' : ''), { type: 'button', 'data-d': day, tabindex: day === on ? '0' : '-1', 'aria-pressed': day === on ? 'true' : 'false', 'aria-current': day === U.today() ? 'date' : null,
-        'aria-label': I.dateLong(day) + (hn ? ', ' + hn : '') + (st.done ? ', ' + I.t('cal.cellStat', { done: st.done, total: st.total }) : st.total ? ', ' + I.t('cal.cellCount', { n: st.total }) : '') + (long.length ? ', ' + I.t('cal.span') + ' ' + long.map(function (x) { return x.k.title; }).join(', ') : ''),
-        onclick: function () { if (!App.reorder.busy()) pick(day); } }, h('span.num', N.dayNum(day)));
-      App.row.longPress(b, function () { if (pager && pager.busy() || morph) return; App.reorder.swallow(600); if (day.slice(0, 7) === month) select(day); N.add.open({ date: day }); });   /* 칸을 꾹 = 그날에 바로 추가 */
+        'aria-label': I.dateLong(day) + (hn ? ', ' + hn : '') + (st.done ? ', ' + I.t('cal.cellStat', { done: st.done, total: st.total }) : st.total ? ', ' + I.t('cal.cellCount', { n: st.total }) : '') + (long.length ? ', ' + I.t('cal.span') + ' ' + long.map(function (x) { return x.k.title; }).join(', ') : '') }, h('span.num', N.dayNum(day)));   /* 누르기는 taps()가 맡음 */
+      App.row.longPress(b, function () { if (pager && pager.busy() || !still()) return false; App.reorder.swallow(600); if (day.slice(0, 7) === month) select(day); N.add.open({ date: day }); });   /* 칸을 꾹 = 그날에 바로 추가 */
       el.appendChild(b);
     })(U.addDays(ws, i), i);
     P.bars.forEach(function (b) { low.appendChild(bar(b, ws, mo, false)); });
@@ -9987,27 +10023,27 @@ App.next.calendar = (function () {
     focusOn = !a || !live() || !scr.contains(a) ? '' : a.classList.contains('nx-grab') ? '.nx-grab' : a.closest('.nx-gw') ? '.nx-gr:not(.nx-gh) .sel' : navs && (a === navs.p || a === navs.n) ? a : '';
   }
   function render(main) {
-    morph = null; pulling = null; pre = {}; afterTurn = null;
+    morph = null; pulling = null; pre = {}; homeThen = null;
     var d = S.data, st = d.settings.weekStart, dn = [], two = N.wide(), i;
     for (i = 0; i < 7; i++) (function (w) { dn.push(h('span' + (w === 0 ? '.sun' : w === 6 ? '.sat' : ''), I.weekday(w))); })((i + st) % 7);
     /* ‹ › 는 계속 같은 단추 — 다시 그릴 때마다 새로 만들면 빠르게 이어 누를 때 한 번이 헛눌림(버전 1과 같음) */
     if (!navs || navs.lang !== I.lang) navs = { lang: I.lang, p: N.btn('chevL', I.t('cal.prev'), function () { turn(-1); }), n: N.btn('chevR', I.t('cal.next'), function () { turn(1); }) };
     var tt = title(month), trk = h('div.nx-trk'), view = h('div.nx-view', trk), pn, grab; tt._mo = month;
-    scr = h('div.screen.nx.nx-cal' + (two ? '.is-two' : ''), h('header.nx-mh', tt, h('span.nx-acts', two ? null : h('button.nx-go', { type: 'button', onclick: function () { if (!App.reorder.busy()) jump(U.today()); } }, I.t('day.today')), navs.p, navs.n)), h('div.nx-dw', { 'aria-hidden': 'true' }, dn), view,
+    scr = h('div.screen.nx.nx-cal' + (two ? '.is-two' : ''), h('header.nx-mh', tt, h('span.nx-acts', two ? null : h('button.nx-go', { type: 'button', onclick: function () { jump(U.today()); } }, I.t('day.today')), navs.p, navs.n)), h('div.nx-dw', { 'aria-hidden': 'true' }, dn), view,
       two ? null : (grab = h('button.nx-grab', { type: 'button', 'aria-keyshortcuts': 'ArrowUp ArrowDown' }, h('i'))), pn = h('div.nx-pn'));
     main.appendChild(scr); size(); panel().forEach(function (x) { pn.appendChild(x); });
     var g = grid(month, sel); trk.appendChild(g); keys(g); if (two || mode === 'big') fill(g);
-    classes(scr); if (grab) { label(grab); stageDrag(grab, { name: 'grab', click: true }); panelPull(pn); viewPull(view); }
+    classes(scr); if (grab) { label(grab); stageDrag(grab, { name: 'grab', click: true }); panelPull(pn); viewPull(view); } taps(view);
     pager = N.pager({ area: view, tracks: [trk],
-      start: function () { return !morph && !App.reorder.busy(); },
-      ok: function () { return !App.sheet.count; },   /* 칸을 꾹 눌러 적기 창이 뜬 뒤 손가락이 밀려도 뒤 달력은 그대로 (12-25) */
+      start: function () { return !App.reorder.busy() && !App.sheet.count && !pulling; }, key: function (to) { return to ? to.mo : month; }, home: function () { var f = homeThen; homeThen = null; if (f) f(); },
+      ok: function () { return !App.sheet.count && still(); },   /* 칸을 꾹 눌러 적기 창이 뜬 뒤 손가락이 밀려도 뒤 달력은 그대로 (12-25) */
       make: function (i, to, near) {
         to = to || monthTo(U.addMonths((near ? near.mo : month) + '-01', i > 0 ? 1 : -1).slice(0, 7));
         var k = to.mo + to.sel, x = pre[k] || grid(to.mo, to.sel); delete pre[k]; if (geo.two || mode === 'big') fill(x); return { to: to, els: [x] };
       },
       placed: function (els) { ring(true, els[0]); },
-      aim: function (i, to) { if (!to) afterTurn = null; setTitle(to ? to.mo : month); pn.classList.toggle('is-away', !!to); },
-      commit: function (i, to) { var f = afterTurn; R.release(); sel = to.sel; month = to.mo; keep(); paneTop = 0; var fo = focusOn; App.render.now(); if (fo && !document.activeElement.closest('.nx-cal')) focus(fo); enter(); if (f) f(); } });
+      aim: function (i, to) { if (to) homeThen = null; setTitle(to ? to.mo : month); pn.classList.toggle('is-away', !!to); },
+      commit: function (i, to) { var f = to.then; R.release(); sel = to.sel; month = to.mo; keep(); paneTop = 0; var fo = focusOn; App.render.now(); if (fo && !document.activeElement.closest('.nx-cal')) focus(fo); enter(); if (f) f(); } });
     main.classList.toggle('has-op', !!R.open); ring(true); drawn = shape();
     if (paneTop) pn.scrollTop = paneTop;   /* 체크하고 다시 그려도 보던 자리 그대로 */
     if (focusOn) focus(focusOn); focusOn = '';
@@ -10015,6 +10051,7 @@ App.next.calendar = (function () {
     N.idle(function () { if (me !== live() || morph || pager.busy()) return; fill(g); [-1, 1].forEach(function (k) { var to = monthTo(U.addMonths(month + '-01', k).slice(0, 7)); N.idle(function () { if (me === live() && !pager.busy() && !pre[to.mo + to.sel]) pre[to.mo + to.sel] = grid(to.mo, to.sel); }); }); });
   }
   function focus(q) { var e = typeof q === 'string' ? live() && scr.querySelector(q) : q; if (e && e.isConnected) try { e.focus({ preventScroll: true }); } catch (x) {} }
+  function aimed() { var to = live() && pager && pager.to(); return to ? to.sel : sel; }   /* 고른 날 — 넘어가는 중이면 가고 있는 날(+ · '캘린더' 탭이 옛 날을 쓰지 않게) */
   function monthTo(mo) { return { mo: mo, sel: mo === U.today().slice(0, 7) ? U.today() : mo + '-01' }; }
   function cur() { return live() && scr.querySelector('.nx-gr:not(.nx-gh)'); }
   /* 고른 날 자리(먹색 · 오늘이면 주 색) — 같은 달 안에서는 미끄러져 옮겨 간다 */
@@ -10025,29 +10062,41 @@ App.next.calendar = (function () {
     r.style.transform = 'translate(' + (b.offsetLeft + s.offsetLeft - 2) + 'px,' + ((r.parentNode === w ? 0 : w.offsetTop + w.clientTop) + b.offsetTop + s.offsetTop - 1) + 'px)'; r.classList.toggle('t', b.classList.contains('tod'));
     if (jump) { void r.offsetWidth; r.style.transition = ''; }
   }
-  /* 같은 달의 다른 날 — 고른 칸과 아래 창만 바꿔 끼움 */
-  function select(day) {
-    if (day === sel) return; R.release(); sel = day; paneTop = 0;
-    [].forEach.call(cur().querySelectorAll('.nx-gw button'), function (b) { var on = b.getAttribute('data-d') === day; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (on) [].forEach.call(b.parentNode.parentNode.querySelectorAll('.nx-gw'), function (w) { w.classList.toggle('has-sel', w === b.parentNode); }); });
-    ring(); fillPanel(mode !== 'big');
+  /* ── 누르기 ── 상태(고른 날 · 갈 곳)는 누른 순간 바뀌고 움직임은 지금 자리에서 뒤따른다. 이어 누른 끝 상태 = 다 멈춘 뒤 누른 것과 같다(사용자 12-26).
+     움직이는 칸: 손이 닿은 순간의 날로 정함 — 뗄 때는 그 자리에 다른 날이 와 있을 수 있다 */
+  function taps(v) {
+    var p = null;
+    v.addEventListener('pointerdown', function (e) { if (!e.isPrimary) return; var b = e.target.closest('button[data-d]'); p = b && !e.button ? { d: b.getAttribute('data-d'), x: e.clientX, y: e.clientY } : null; });
+    v.addEventListener('pointermove', function (e) { if (p && e.isPrimary && (Math.abs(e.clientX - p.x) >= 10 || Math.abs(e.clientY - p.y) >= 10)) p = null; });
+    v.addEventListener('pointercancel', function (e) { if (e.isPrimary) p = null; });
+    v.addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'), d = e.detail ? p && p.d : b && b.getAttribute('data-d'); p = null; if (d) pick(d); });
   }
+  function toStage() { return morph ? morph.aim : stageOf(mode); }   /* 지금 단 — 움직이는 중이면 가고 있는 단 */
+  function still() { if (!moving()) return true; if (pulling) return false; end(morph.aim); return true; }   /* 단이 움직이는 중이면 바로 끝냄(달 넘기기와 겹치지 않게) */
+  function mark(g, day) { [].forEach.call(g.querySelectorAll('.nx-gw button'), function (b) { var on = b.getAttribute('data-d') === day; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (on) [].forEach.call(g.querySelectorAll('.nx-gw'), function (w) { w.classList.toggle('has-sel', w === b.parentNode); }); }); }
+  /* 같은 달의 다른 날 — 고른 칸과 아래 창만 바꿔 끼움. 단이 움직이는 중이면 고른 자리를 새 주로 옮겨 그 주와 함께 감 */
+  function select(day) {
+    if (day === sel) return; R.release(); sel = day; paneTop = 0; mark(cur(), day);
+    if (morph) { var k = 0; morph.ws.forEach(function (w, i) { if (w.classList.contains('has-sel')) k = i; }); morph.ws[k].insertBefore(morph.ring, morph.ws[k].firstChild); ring(true); morph.nk = k; if (morph.p >= 0) morph.k = k; else if (k !== morph.k && morph.aim < 0) settleTo(0); } else ring();
+    fillPanel(toStage() < 1);
+  }
+  function up() { peek = true; if (!goStage(0)) peek = false; }   /* 큰 달력에서 날 누르기 = 그날을 고르고 목록이 올라옴 */
   function pick(day) {
-    if (pager.busy() || morph) return; var big = mode === 'big' && !geo.two, open = function () { peek = true; goStage(0); };
-    if (day.slice(0, 7) !== month) { jump(day, big ? open : null); return; }
-    select(day); if (big) open();   /* 큰 달력에서 날 누르기 = 그날을 고르고 목록이 올라옴 */
+    if (pulling) return; var big = !geo.two && toStage() === 1; if (big && mode !== 'big') setMode('big');   /* 큰 달력으로 가던 중이면 그 단은 이미 고른 것으로 기억 */
+    jump(day, big ? up : null);
   }
   function jump(day, then) {
-    var mo = day.slice(0, 7); if (morph || !live()) return; if (mo === month && !pager.busy()) { select(day); return; }
-    if (pager.busy()) { afterTurn = function () { jump(day, then); }; return; }   /* 넘어가는 중이면 다 간 뒤에 — 가는 중의 '이번 달'은 옛 달이라 방향이 틀린다 */
-    afterTurn = then || null; pager.go(mo > month ? 1 : -1, { mo: mo, sel: day });
+    if (!live()) return; var mo = day.slice(0, 7), to = pager.to(); if (mo !== month && !still()) return;
+    if (to && to.mo === mo) { if (to.sel !== day) { to.sel = day; var g = pager.els()[0]; mark(g, day); ring(false, g); } to.then = then || null; return; }   /* 넘어오는 달의 날 */
+    if (mo !== month) { pager.seek({ mo: mo, sel: day, then: then || null }); return; }
+    select(day); if (to) { homeThen = then || null; pager.seek({ mo: month }); } else if (then) then();   /* 떠나던 달의 날 = 되돌아감 */
   }
-  function turn(dir) { if (!morph) { afterTurn = null; pager.go(dir); } }
+  function turn(dir) { if (!still()) return; var to = pager.to(); pager.seek(monthTo(U.addMonths((to ? to.mo : month) + '-01', dir).slice(0, 7))); }
   /* 키보드: ←→ 하루 · ↑↓ 한 주 · PageUp/Down 한 달. Tab으로는 고른 칸 하나만 */
   function keys(g) {
     g.addEventListener('keydown', function (e) {
-      var s = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], n = s ? U.addDays(sel, s) : e.key === 'PageUp' ? U.addMonths(sel, -1) : e.key === 'PageDown' ? U.addMonths(sel, 1) : null;
-      if (!n || e.altKey || e.ctrlKey || e.metaKey) return; e.preventDefault(); if (pager.busy() || morph) return;
-      if (n.slice(0, 7) === month) { select(n); focus('.nx-gr:not(.nx-gh) .sel'); } else jump(n);
+      var s = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], at = aimed(), n = s ? U.addDays(at, s) : e.key === 'PageUp' ? U.addMonths(at, -1) : e.key === 'PageDown' ? U.addMonths(at, 1) : null;
+      if (!n || e.altKey || e.ctrlKey || e.metaKey) return; e.preventDefault(); if (pulling) return; jump(n); if (!pager.busy()) focus('.nx-gr:not(.nx-gh) .sel');
     });
   }
 
@@ -10066,7 +10115,7 @@ App.next.calendar = (function () {
     return morph;
   }
   function apply(p) {
-    var m = morph; if (!m) return; m.p = p; var pp = clamp(0, p, 1), up = p < 0 ? -p : 0, q = 1 - pp, i, a = clamp(0, 1 - pp * 4, 1).toFixed(3), b = Math.min(1, pp * 2.5).toFixed(3), sh = ty((geo.HS - TOP * m.rem + 2) * q);
+    var m = morph; if (!m) return; m.p = p; if (p >= 0 && m.nk != null) m.k = m.nk;   /* 가는 중에 다른 주를 고름 — 한 줄로 접히는 중이 아닐 때만 기준 주를 바꿔 튀지 않게 */ var pp = clamp(0, p, 1), up = p < 0 ? -p : 0, q = 1 - pp, i, a = clamp(0, 1 - pp * 4, 1).toFixed(3), b = Math.min(1, pp * 2.5).toFixed(3), sh = ty((geo.HS - TOP * m.rem + 2) * q);
     for (i = 0; i < 6; i++) { m.ws[i].style.transform = ty(-i * m.D * q - m.k * geo.HS * up); m.lo[i].style.opacity = a; m.hi[i].style.opacity = b; m.hi[i].style.transform = sh; }
     var y = ty(-6 * m.D * (1 - Math.max(0, p)) - m.L * up); m.grab.style.transform = y; m.pn.style.transform = y; m.pn.style.opacity = clamp(0, 1 - pp * 1.4, 1).toFixed(3);
     /* 전체 목록 쪽으로 넘어가면 아래 창을 그 높이로 한 번 — 늘린 만큼 아래 여백도 같이 줘 끝까지 내려 둔 목록이 툭 내려오지 않게 */
@@ -10080,7 +10129,7 @@ App.next.calendar = (function () {
   function letGo(m, v) { var to = clamp(m.min, Math.abs(v) > .4 ? (v > 0 ? (m.p < 0 ? 0 : 1) : (m.p > 0 ? 0 : -1)) : Math.round(m.p), m.max); settleTo(to, v * (to - m.p) > 0 ? Math.abs(v) : 0); }
   function near(m) { return clamp(m.min, Math.round(m.p), m.max); }
   function settleTo(to, v) {
-    var m = morph; if (!m) return; var running = !!m.settle || m.held; if (m.settle) m.settle.cancel(); m.aim = to; m.held = false;
+    var m = morph; if (!m) return; var running = !!m.settle || m.held; if (m.settle) m.settle.cancel(); m.aim = to; m.held = false; m.pn.style.pointerEvents = to > 0 ? 'none' : '';   /* 큰 달력으로 가며 흐려지는 목록은 눌리지 않음 */
     var self = { cancel: function () {} }; m.settle = self;
     var s = M.settle({ from: m.p, to: to, px: to < 0 || m.p < 0 ? m.L : 6 * m.D, velocity: v || 0, curve: v == null && running ? 'inOut' : 'out', onFrame: apply, onEnd: function () { if (morph === m) end(to); } });
     if (m.settle === self) m.settle = s;
@@ -10088,16 +10137,18 @@ App.next.calendar = (function () {
   /* 끝: 옮겨 둔 것을 지우면 그 자리가 곧 그 단의 제자리 — 다시 그리지 않음(미뤄 둔 그리기가 있을 때만) */
   function end(to) {
     var m = morph, pn, y; if (!m) return; if (m.settle) m.settle.cancel(); morph = null; pn = m.pn; y = pn.scrollTop;
-    m.ws.concat(m.hi, m.lo, [m.grab, pn]).forEach(function (e) { e.style.transform = ''; e.style.opacity = ''; }); pn.style.height = ''; pn.style.paddingBottom = '';
+    m.ws.concat(m.hi, m.lo, [m.grab, pn]).forEach(function (e) { e.style.transform = ''; e.style.opacity = ''; }); pn.style.height = ''; pn.style.paddingBottom = ''; pn.style.pointerEvents = ''; if (to > 0 && R.open) R.shut();
     m.g.insertBefore(m.ring, m.g.firstChild); m.sc.classList.remove('is-morph'); if (nameOf(to) !== mode) setMode(nameOf(to)); else peek = false; classes(m.sc); label(m.grab); ring(true);
     if (mode === 'list') { var mx = pn.scrollHeight - pn.clientHeight; if (y > mx) pn.style.paddingBottom = m.pad + y - mx + 'px'; } if (mode !== 'big') pn.scrollTop = y;
     if (!N.flushDraw()) lock(m.sc);
   }
   function goStage(s) {
-    var sc = live(); if (!sc || !geo || geo.two) return;
-    if (M.reduced()) { setMode(nameOf(s)); App.render.now(); return; }
-    if (!morph && stageOf(mode) === s) return; var m = begin(); if (!m || s < m.min || s > m.max) { if (m && !m.settle) settleTo(near(m), 0); return; } settleTo(s);
+    if (!live() || !geo || geo.two) return false;
+    if (M.reduced()) { setMode(nameOf(s)); App.render.now(); return true; }
+    if (pager.busy() && !pager.finish()) return false;   /* 달이 넘어가는 중이면 그 달에 바로 닿은 뒤 */
+    if (morph ? morph.settle && morph.aim === s : stageOf(mode) === s) return false; var m = begin(); if (!m) return false; m.min = Math.min(m.min, s); m.max = Math.max(m.max, s); settleTo(s); return true;
   }
+  function take() { var m = begin(); if (m && m.settle) { m.settle.cancel(); m.settle = null; m.held = true; } return m; }   /* 마저 가는 중이면 그 자리에서 이어 잡음 */
   function label(g) { g.setAttribute('aria-label', I.t(mode === 'big' ? 'cal.small' : mode === 'list' ? 'cal.half' : 'cal.big')); g.setAttribute('aria-expanded', mode === 'big' ? 'true' : 'false'); }
   /* 손잡이 · 날짜 머리: 닿으면 준비, 끄는 만큼, 놓으면 그 속도로. 마저 가는 중 다시 잡으면 그 자리부터 */
   function stageDrag(el, o) {
@@ -10120,34 +10171,36 @@ App.next.calendar = (function () {
   }
   /* 아래 창 아무 데나 끌어 내리기 — 목록이 맨 위일 때 아래로만(손가락). 위로 끌면 늘 그냥 스크롤 */
   function panelPull(pn) {
-    var y0 = null, x0 = 0, on = false, p0 = 0, tg = null, tr = M.tracker();
+    var y0 = null, x0 = 0, on = false, p0 = 0, tg = null, tid = null, tr = M.tracker();
+    function mine(l) { return [].filter.call(l, function (c) { return c.identifier === tid; })[0]; }
     function busy() { var c = document.documentElement.classList; return c.contains('is-reordering') || c.contains('is-holding') || !!(tg && tg.closest('.is-lifted, .is-dragging, .is-swipe')); }
     function off() { pn.removeEventListener('touchmove', move); y0 = null; if (pulling === 'panel') pulling = null; }
     pn.addEventListener('touchstart', function (e) {
-      on = false; y0 = null; tg = e.target; if (e.touches.length !== 1 || mode === 'big' || M.reduced() || pulling || morph || pager.busy() || pn.scrollTop > 0 || window.scrollY > 0 || tg.closest('input, textarea, .nx-dp') || busy()) return;
-      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; pn.addEventListener('touchmove', move, { passive: false });
+      if (on && e.touches.length > 1) return; on = false; off(); tg = e.target;   /* 끄는 중 둘째 손가락이 닿아도 첫 손가락 것을 지우지 않음 — 지우면 달력이 벌어진 채 굳음 */
+      if (e.touches.length !== 1 || toStage() === 1 || App.sheet.count || M.reduced() || pulling || pager.busy() || pn.scrollTop > 0 || window.scrollY > 0 || tg.closest('input, textarea, .nx-dp') || busy()) return;
+      tid = e.touches[0].identifier; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; pn.addEventListener('touchmove', move, { passive: false });
     }, { passive: true });
     function move(e) {
-      if (y0 == null) return; var c = e.touches[0], dy = c.clientY - y0, dx = c.clientX - x0;
+      var c = mine(e.touches); if (y0 == null || !c) return; var dy = c.clientY - y0, dx = c.clientX - x0;
       if (!on) {
         if (Math.abs(dy) < 10 && Math.abs(dx) < 10) { if (App.platform.info.isIOS && dy > 0 && dy >= Math.abs(dx) && e.cancelable) e.preventDefault(); return; }   /* 아이폰은 스크롤이 한번 시작되면 못 막아 첫 몇 px만 붙잡음 */
         if (busy() || dy <= 10 || dy < Math.abs(dx) * 1.2 || pn.scrollTop > 0 || pulling) { off(); return; }
-        var m = begin(); if (!m) { off(); return; } m.min = m.start; on = true; pulling = 'panel'; y0 = c.clientY; p0 = m.p; dy = 0; tr.reset();
+        var fresh = !morph, m = take(); if (!m) { off(); return; } if (fresh) m.min = m.start; on = true; pulling = 'panel'; y0 = c.clientY; p0 = m.p; dy = 0; tr.reset();
       }
       if (e.cancelable) e.preventDefault(); tr.add(c.clientY, e.timeStamp); if (morph) apply(dragP(morph, p0, dy));
     }
-    function up(e) { var was = on; on = false; off(); if (was && morph) letGo(morph, e.type === 'touchcancel' ? 0 : tr.velocity(e.timeStamp)); }
+    function up(e) { if (mine(e.touches)) return; var was = on; on = false; off(); if (was && morph) letGo(morph, e.type === 'touchcancel' ? 0 : tr.velocity(e.timeStamp)); }
     pn.addEventListener('touchend', up); pn.addEventListener('touchcancel', up);
   }
   /* 큰 달력을 잡고 위로 올리면 목록이 따라 올라옴(반반 · 전체 목록에서는 위 창을 끌어도 아무 일 없음) */
   function viewPull(v) {
     var id = null, x0, y0, on = false, p0 = 0, tr = M.tracker();
-    v.addEventListener('pointerdown', function (e) { if (on || !e.isPrimary || e.button || mode !== 'big' || geo.tall || M.reduced() || pulling || morph || pager.busy()) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; tr.reset(); tr.add(y0, e.timeStamp); });
+    v.addEventListener('pointerdown', function (e) { if (on || !e.isPrimary || e.button || toStage() !== 1 || geo.tall || M.reduced() || pulling || pager.busy()) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; tr.reset(); tr.add(y0, e.timeStamp); });
     v.addEventListener('pointermove', function (e) {
       if (id == null || e.pointerId !== id) return; var dy = e.clientY - y0, dx = e.clientX - x0; tr.add(e.clientY, e.timeStamp);
       if (!on) {
         if (Math.abs(dx) >= 10 && Math.abs(dx) >= Math.abs(dy) * 1.2 || dy > 10 || pulling || App.sheet.count) { id = null; return; } if (dy >= -10 || -dy < Math.abs(dx)) return;   /* 옆 · 위 문턱은 N.pager와 같은 값 — 비스듬히 올려도 둘 중 하나는 꼭 받음 */
-        var m = begin(); if (!m) { id = null; return; } on = true; pulling = 'view'; y0 = e.clientY; dy = 0; p0 = m.p; try { v.setPointerCapture(id); } catch (x) {}
+        var m = take(); if (!m) { id = null; return; } on = true; pulling = 'view'; y0 = e.clientY; dy = 0; p0 = m.p; try { v.setPointerCapture(id); } catch (x) {}
       }
       if (morph) apply(dragP(morph, p0, dy));
     });
@@ -10161,8 +10214,8 @@ App.next.calendar = (function () {
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (App.ui() === 'next' && App.routeIs('calendar') && live() && drawn !== shape()) App.render(); }, 80); });
 
   return { render: render, keep: keep, moving: moving, stage: goStage, _apply: function (p) { if (begin()) apply(p); }, _end: end, _p: function () { return morph ? morph.p : stageOf(mode); },
-    show: function (day) { sel = day; paneTop = 0; month = day.slice(0, 7); if (App.routeIs('calendar')) App.render.now(); else App.go('calendar'); },
-    dayChanged: function (prev) { if (sel === prev) { sel = U.today(); month = sel.slice(0, 7); } }, get selected() { return sel; }, get month() { return month; }, get mode() { return mode; }, get geo() { return geo; } };
+    show: function (day) { if (App.routeIs('calendar') && live() && (pager.busy() || moving())) { jump(day); return; } sel = day; paneTop = 0; month = day.slice(0, 7); if (App.routeIs('calendar')) App.render.now(); else App.go('calendar'); },
+    dayChanged: function (prev) { if (sel === prev) { sel = U.today(); month = sel.slice(0, 7); } }, get selected() { return aimed(); }, get month() { return aimed().slice(0, 7); }, get mode() { return mode; }, get geo() { return geo; } };
 })();
 
 </script>
@@ -10583,6 +10636,7 @@ App.next.see = function (id, day) {
   }, true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) release(); });
   window.addEventListener('blur', release);
+  if (App.platform.info.isIOS) document.addEventListener('touchstart', function () {}, { passive: true });   /* 아이폰 사파리는 이게 있어야 누르는 순간의 표시(:active)가 나온다 */
   App.isPressing = function () { return pressDown; };   /* 손가락이 닿아 있나 — 안전 장치(2초 · 화면 가려짐 · 초점 잃음)가 있는 이 하나만 씀(row.js 가라앉기도) */
   App.whenFree = function (fn) { if (pressDown) { if (afterUp.indexOf(fn) < 0) afterUp.push(fn); } else fn(); };
   App.render = function (top) {
