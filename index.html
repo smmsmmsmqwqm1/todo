@@ -1455,8 +1455,8 @@ html[data-text="xl"] .ob-choice { flex-direction: row; justify-content: flex-sta
    원칙: 색은 '목록 색'이 주인공(고리 · 쌓인 조각 · 달력 막대). 주 색은 지금 · 오늘 · 더하기에만. 상자 대신 바탕 위에 바로 놓고, 제목 왼쪽 끝은 어느 화면에서나 한 세로줄.
    색 이름은 tokens.css와 같게 두고 값만 바꾼다 → 자세히 · 설정 · 고르기 창도 함께 새 색이 된다.
    주 색 네 가지는 tokens.css의 [data-accent] 규칙이 이긴다(아래 밝게 규칙은 일부러 약하게 둠) */
-@font-face { font-family: "Plex KR"; font-weight: 100 550; font-display: swap; src: url(plex-500.woff) format("woff"); }
-@font-face { font-family: "Plex KR"; font-weight: 551 900; font-display: swap; src: url(plex-700.woff) format("woff"); }
+/* 글꼴(12-25): 기기 글꼴 — 아이폰 · 아이패드 = SF + 애플 산돌고딕 네오, 안드로이드 = 그 기기의 기본(sans-serif). 전에 넣어 쓰던 Plex(한글 2,350자)는 모양이 튀고 빠진 글자가 다른 글꼴로 섞여 뺐다.
+   굵기 위계는 400 본문 · 500 할 일 · 700 제목 셋으로만 — 안드로이드 한글은 보통 / 굵게 둘뿐인 기기가 많다. 600은 단추 · 작은 이름표에만 남겼고 안드로이드에서는 700과 같아 보일 수 있으니 600 대 700으로 뜻을 나누지 않는다. 자간은 큰 글자도 -.02em까지, 작은 글자는 좁히지 않는다. 이름에 Roboto를 적지 않는다(삼성에서 숫자만 다른 글꼴로 섞임) */
 
 html[data-ui="next"] {
   --bg: #FFFFFF; --surface: #F1F2F4; --surface-2: #E4E6EA; --press: #E4E6EA; --line: #E3E5E9;
@@ -1466,7 +1466,7 @@ html[data-ui="next"] {
   --flag: #D8343B; --sun: #C0504C; --sat: #41659F; --scrim: rgba(30, 32, 38, .32);
   --c-green: #35B57C; --c-blue: #5B8BF5; --c-teal: #22AEB9; --c-pink: #EC6FA2; --c-violet: #9378EE; --c-orange: #F2773F; --c-yellow: #DDB233; --c-gray: #8D919A; --c-none: #8D919A;
   --slab: #16171A;
-  --font: "Plex KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --sp: cubic-bezier(.22, 1.18, .36, 1);
   --r-card: 18px; --r-sheet: 26px; --r-field: 14px;
 }
@@ -1487,7 +1487,9 @@ html[data-ui="next"][data-theme="dark"] {
   --c-green: #4CC38A; --c-blue: #6A97FA; --c-teal: #3BBBC5; --c-pink: #EE80AD; --c-violet: #A289F3; --c-orange: #FF8D5C; --c-yellow: #E8C452; --c-gray: #92959D; --c-none: #878A92;
 }
 
-html[data-ui="next"] body { font-weight: 500; letter-spacing: -.012em; word-spacing: .06em; }
+html[data-ui="next"] body { font-weight: 400; letter-spacing: -.01em; }
+/* 하나만 크게 보이는 숫자는 제 폭으로(고정폭이면 11이 벌어짐) · 견주거나 바뀌는 숫자(시각 · 달력 · 요일 띠)는 .num 그대로 고정폭 */
+html[data-ui="next"] :is(.nx-dgs, .v3-day .num, .nx-mh .num, .nx-dp b, .nx-lm, .nx-say) { font-variant-numeric: normal; }
 html[data-ui="next"] { --mb: calc(var(--safe-b) + 132px); --h0: 3.875; }   /* --mb = 아래 탭 줄에 가리지 않게 두는 여백 · --h0 = 달력 작은 줄 높이(rem) */
 html[data-ui="next"] .main { padding-bottom: var(--mb); }
 html[data-ui="next"] :where(.nx, .nx-dock, .nx-qa) button { text-align: left; letter-spacing: inherit; }
@@ -1505,16 +1507,15 @@ html[data-ui="next"] .nx-gh { position: absolute; top: 0; width: 100%; pointer-e
 html[data-ui="next"] .nx-hd { position: relative; padding: 4px 20px 0; }
 html[data-ui="next"] .nx-hd > .nx-acts { position: absolute; z-index: 2; top: 4px; right: 10px; margin: 0; background: var(--bg); border-radius: 14px; }
 html[data-ui="next"] .nx-ht .nx-top { padding-right: 88px; }
-html[data-ui="next"] .nx-say { margin: 0; padding: 9px 0 0; min-height: 1.5em; font-size: .9375rem; font-weight: 600; color: var(--ink-2); white-space: pre; }
+html[data-ui="next"] .nx-say { margin: 0; padding: 9px 0 0; min-height: 1.5em; font-size: .9375rem; font-weight: 500; color: var(--ink-2); white-space: pre; }
 html[data-ui="next"] .nx-top { display: flex; align-items: center; min-height: 44px; gap: 10px; }
 html[data-ui="next"] .nx-top h1 { margin: 0; font-size: 1rem; font-weight: 700; white-space: nowrap; }
 html[data-ui="next"] .nx-lu, html[data-ui="next"] .nx-hol { min-width: 0; font-size: .875rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html[data-ui="next"] .nx-hol { color: var(--sun); }
-html[data-ui="next"] .nx-big { position: relative; font-size: min(166px, 44.2vw); height: .76em; }
-html[data-ui="next"] .nx-dgs { position: absolute; left: -.042em; bottom: -.006em; display: flex; font-weight: 700; line-height: .723em; height: .735em; letter-spacing: -.065em; overflow: hidden; padding-right: .09em; font-variant-numeric: normal; pointer-events: none; }
-html[data-ui="next"] .nx-dg { position: relative; display: block; height: .735em; }
-html[data-ui="next"] .nx-dg i { font-style: normal; display: block; }
-html[data-ui="next"] .nx-dg i.old { position: absolute; left: 0; top: 0; }
+/* 큰 숫자는 '기준선'을 바닥 줄에 맞춘다 — 글꼴마다 다른 위아래 여백에 기대지 않아 어느 기기 글꼴에서도 잘리거나 뜨지 않음. ::before(빈 기둥)의 아래 끝이 그 기준선 */
+html[data-ui="next"] .nx-big { position: relative; display: flex; align-items: baseline; font-size: min(158px, 42vw); height: .76em; }
+html[data-ui="next"] .nx-big::before { content: ""; width: 0; height: calc(100% - .012em); }
+html[data-ui="next"] .nx-dgs { font-weight: 700; line-height: 0; margin-left: -.04em; letter-spacing: -.03em; white-space: nowrap; pointer-events: none; }
 html[data-ui="next"] .nx-ht.is-sun .nx-dgs { color: var(--sun); } html[data-ui="next"] .nx-ht.is-sat .nx-dgs { color: var(--sat); }
 html[data-ui="next"] .nx-floor { height: 2px; background: var(--ink); border-radius: 1px; }
 html[data-ui="next"] .nx-pile { position: absolute; right: 0; bottom: 0; width: 39vw; max-width: 148px; height: 100%; display: block; border-radius: 0; }
@@ -1523,8 +1524,9 @@ html[data-ui="next"] .nx-pile:active .nx-slab { opacity: .8; }
 html[data-ui="next"] .nx-fly { position: fixed; z-index: 70; left: 0; top: 0; background: var(--c); pointer-events: none; }
 
 html[data-ui="next"] .nx-wk { display: grid; grid-template-columns: repeat(7, 1fr); padding: 8px 14px 0; touch-action: pan-y; }
-html[data-ui="next"] .nx-wk button { min-height: 3rem; border-radius: 13px; display: grid; justify-items: center; align-content: center; gap: 1px; font-size: 1rem; font-weight: 600; color: var(--ink-2); }
-html[data-ui="next"] .nx-wk small { font-size: .7188rem; font-weight: 500; color: var(--ink-3); }
+html[data-ui="next"] .nx-wk button { min-height: 3rem; border-radius: 13px; display: grid; justify-items: center; align-content: center; gap: 1px; font-size: 1rem; font-weight: 500; color: var(--ink-2); }
+html[data-ui="next"] .nx-wk :is(.on, .tdy) { font-weight: 700; }
+html[data-ui="next"] .nx-wk small { font-size: .75rem; font-weight: 400; color: var(--ink-3); }
 html[data-ui="next"] .nx-wk :is(.sun, .sun small) { color: var(--sun); } html[data-ui="next"] .nx-wk :is(.sat, .sat small) { color: var(--sat); }
 html[data-ui="next"] .nx-wk .on { color: var(--ink); background: var(--surface); }
 html[data-ui="next"] .nx-wk :is(.tdy, .tdy small) { color: var(--accent-ink); }
@@ -1554,17 +1556,17 @@ html[data-ui="next"] :is(.to-done .a, .to-next .b) { opacity: .7; } html[data-ui
 html[data-ui="next"] .nx-r { position: relative; display: grid; grid-template-columns: var(--cs) minmax(0, 1fr) auto; column-gap: 14px; align-items: center; min-height: 52px; padding: 0 20px 0 18px; background: var(--bg); touch-action: pan-y; transition: min-height .34s var(--ease), background .2s; }
 html[data-ui="next"] .nx-ck { position: relative; width: 44px; height: 44px; margin: calc((var(--cs) - 44px) / 2); display: grid; place-items: center; }
 html[data-ui="next"] .nx-ck b { position: relative; width: var(--cs); height: var(--cs); border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c); display: grid; place-items: center; transition: transform .16s var(--ease), width .3s var(--ease), height .3s var(--ease); }
-html[data-ui="next"] .nx-ck b::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); transform: scale(0); transition: transform .3s var(--sp); }
+html[data-ui="next"] .nx-ck b::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); transform: scale(0); transition: transform .2s var(--sp); }   /* 저장(240ms) 뒤 다시 그려지기 전에 다 차오르게 — 체크 선까지 .22s */
 html[data-ui="next"] .nx-ck:active b { transform: scale(.84); }
 html[data-ui="next"] :is(.nx-ck, .nx-sbx) svg { position: relative; width: 66%; height: 66%; }
-html[data-ui="next"] :is(.nx-ck, .nx-sbx) path { stroke: var(--slab); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .22s .1s var(--ease); }
+html[data-ui="next"] :is(.nx-ck, .nx-sbx) path { stroke: var(--slab); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .16s .06s var(--ease); }
 html[data-ui="next"] .is-done .nx-ck b::before { transform: none; } html[data-ui="next"] .is-done .nx-ck path { stroke-dashoffset: 0; }
 html[data-ui="next"] .nx-tt { min-width: 0; padding: 8px 0; cursor: pointer; }
-html[data-ui="next"] .nx-tt p { margin: 0; font-size: 1.0625rem; line-height: 1.35; overflow-wrap: anywhere; transition: color .25s, font-size .3s var(--ease); }
+html[data-ui="next"] .nx-tt p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; transition: color .25s, font-size .3s var(--ease); }
 html[data-ui="next"] .nx-mk { display: inline-block; margin-left: 6px; color: var(--ink-3); } html[data-ui="next"] .nx-mk svg { display: inline-block; vertical-align: -1px; }
 html[data-ui="next"] .nx-sub { display: block; margin-top: 1px; font-size: .875rem; color: var(--ink-3); }
 html[data-ui="next"] .nx-tick { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; } html[data-ui="next"] .nx-tick i { width: 18px; height: 4px; border-radius: 2px; background: var(--surface-2); transition: background .2s; } html[data-ui="next"] .nx-tick i.f { background: var(--c); }
-html[data-ui="next"] .nx-tm { max-width: 9.5rem; font-size: .9375rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } html[data-ui="next"] .nx-tm small { font-size: .8125rem; color: var(--ink-3); margin-right: 4px; }
+html[data-ui="next"] .nx-tm { max-width: min(9.5rem, 42vw); font-size: .9375rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } html[data-ui="next"] .nx-tm small { font-size: .8125rem; color: var(--ink-3); margin-right: 4px; }
 html[data-ui="next"] .is-done :is(.nx-tt p, .nx-tm, .title-flag) { color: var(--ink-3); }
 html[data-ui="next"] .is-done .title-imp i { background: var(--ink-3); box-shadow: none; }
 html[data-ui="next"] .is-rest { --cs: calc(18px * var(--text-scale, 1)); }
@@ -1600,7 +1602,7 @@ html[data-ui="next"] .nx-list h1 .list-head-photo { display: inline-grid; vertic
 
 /* ── 줄인 머리(아래로 내리면) ── */
 html[data-ui="next"] .nx-cbar { position: fixed; z-index: 10; left: 0; right: 0; top: 0; height: calc(52px + var(--safe-t)); padding: var(--safe-t) 20px 0; display: flex; align-items: center; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 1.0625rem; font-weight: 600; transform: translateY(-102%); transition: transform .26s var(--ease); pointer-events: none; }
-html[data-ui="next"] .nx-cbar.on { transform: none; } html[data-ui="next"] .nx-mini { margin-left: auto; width: 44px; height: 30px; position: relative; } html[data-ui="next"] .nx-mini i { position: absolute; right: 0; height: 3px; border-radius: 1px; background: var(--c); }
+html[data-ui="next"] .nx-cbar.on { transform: none; pointer-events: auto; cursor: pointer; } html[data-ui="next"] .nx-mini { margin-left: auto; width: 44px; height: 30px; position: relative; } html[data-ui="next"] .nx-mini::before { content: ""; position: absolute; inset: -8px -20px -8px -12px; } html[data-ui="next"] .nx-mini i { position: absolute; right: 0; height: 3px; border-radius: 1px; background: var(--c); }
 
 /* ── 아래 줄 ── */
 html[data-ui="next"] .tabbar { padding: 0 calc(14px + var(--safe-r)) max(14px, calc(var(--safe-b) - 4px)) calc(14px + var(--safe-l)); background: none; border: 0; pointer-events: none; }
@@ -1617,7 +1619,7 @@ html[data-ui="next"].is-holding .nx-tabs { opacity: .45; }
 html[data-ui="next"] .nx-cls { position: absolute; right: 14px; top: 6px; min-height: 36px; padding: 0 12px; border-radius: 12px; background: var(--surface-2); font-size: .875rem; font-weight: 600; } html[data-ui="next"] .nx-cls:not(:focus-visible) { opacity: 0; pointer-events: none; }
 html[data-ui="next"] .nx-qa { background: var(--surface); }
 html[data-ui="next"] .nx-qa .sheet-body { padding-top: 2px; }
-html[data-ui="next"] .nx-wr { position: relative; min-height: 1.48em; font-size: 1.4375rem; font-weight: 600; line-height: 1.48; letter-spacing: -.02em; }
+html[data-ui="next"] .nx-wr { position: relative; min-height: 1.48em; font-size: 1.4375rem; font-weight: 500; line-height: 1.48; letter-spacing: -.015em; }
 html[data-ui="next"] :is(.nx-mir, .nx-ta) { font: inherit; letter-spacing: inherit; word-spacing: inherit; line-height: inherit; white-space: pre-wrap; word-break: break-all; overflow-wrap: anywhere; padding: 0; margin: 0; width: 100%; }
 html[data-ui="next"] .nx-mir { pointer-events: none; min-height: 1.48em; } html[data-ui="next"] .nx-mir mark { background: none; color: var(--accent-ink); box-shadow: inset 0 -3px 0 var(--accent); }
 html[data-ui="next"] .nx-ta { position: absolute; inset: 0; height: 100%; border: 0; resize: none; background: none; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--accent); overflow: hidden; } html[data-ui="next"] .nx-ta::placeholder { color: var(--ink-3); -webkit-text-fill-color: var(--ink-3); }
@@ -1629,12 +1631,12 @@ html[data-ui="next"] .nx-cs button > span:not(.x) { min-width: 0; overflow: hidd
 html[data-ui="next"] .nx-cs button.on { background: var(--ink); color: var(--bg); } html[data-ui="next"] .nx-cs .x { position: relative; margin-right: -4px; opacity: .7; } html[data-ui="next"] .nx-cs .x::before { content: ""; position: absolute; inset: -14px -10px; }
 html[data-ui="next"] .nx-cs .flag.on { background: var(--flag); color: var(--slab); }
 html[data-ui="next"][data-theme="light"] .nx-cs .flag.on { color: #FFFFFF; }
-html[data-ui="next"] .nx-put { display: block; width: 100%; min-height: 54px; margin-top: 14px; border-radius: 17px; background: var(--accent-strong); color: var(--on-accent); font-size: 1.0625rem; font-weight: 700; transition: opacity .2s, transform .12s; } html[data-ui="next"] .nx-qa .nx-put { text-align: center; } html[data-ui="next"] .nx-put:disabled { opacity: .32; } html[data-ui="next"] .nx-put:active { transform: scale(.985); }
+html[data-ui="next"] .nx-put { display: block; width: 100%; min-height: 54px; margin-top: 14px; border-radius: 17px; background: var(--accent-strong); color: var(--on-accent); font-size: 1.0625rem; font-weight: 700; transition: opacity .2s, transform .12s; } html[data-ui="next"] .nx-qa .nx-put { text-align: center; position: sticky; bottom: 10px; z-index: 2; } html[data-ui="next"] .nx-put:disabled { opacity: .32; } html[data-ui="next"] .nx-put:active { transform: scale(.985); }
 html[data-ui="next"] .nx-hint { margin: -4px 2px 10px; font-size: .875rem; color: var(--ink-2); } html[data-ui="next"] .nx-last { flex: 1; min-width: 0; margin: 0; font-size: .875rem; color: var(--ink-2); overflow-wrap: anywhere; }
 
 /* ── 달력 ── 줄 높이는 모두 next/calendar.js size()가 잰 값: --hs 작은 줄 · --hb 큰 줄 · --pt 제목 한 줄 · --pn 아래 창 */
 html[data-ui="next"] .nx-mh { display: flex; align-items: flex-end; padding: 12px 20px 10px; } html[data-ui="next"] .nx-mh h1 { margin: 0; display: flex; align-items: flex-end; min-width: 0; }
-html[data-ui="next"] .nx-mh .n { font-size: 84px; line-height: 66px; font-weight: 700; letter-spacing: -.06em; margin-left: -4px; padding-right: 5px; } html[data-ui="next"] .nx-mh .y { margin: 0 0 1px 6px; font-size: 1rem; font-weight: 600; line-height: 1.3; letter-spacing: -.012em; } html[data-ui="next"] .nx-mh .y span { display: block; color: var(--ink-3); font-weight: 500; font-size: .875rem; }
+html[data-ui="next"] .nx-mh .n { font-size: 80px; line-height: 66px; font-weight: 700; letter-spacing: -.03em; margin-left: -4px; padding-right: 5px; } html[data-ui="next"] .nx-mh .y { margin: 0 0 1px 6px; font-size: 1rem; font-weight: 700; line-height: 1.3; } html[data-ui="next"] .nx-mh .y span { display: block; color: var(--ink-3); font-weight: 400; font-size: .875rem; }
 html[data-ui="next"] .nx-dw { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); padding: 8px 12px 2px; font-size: .75rem; color: var(--ink-3); text-align: center; } html[data-ui="next"] .nx-dw::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 2px; border-radius: 1px; background: var(--ink); }
 html[data-ui="next"] :is(.nx-dw, .nx-gw) .sun { color: var(--sun); } html[data-ui="next"] :is(.nx-dw, .nx-gw) .sat { color: var(--sat); }
 html[data-ui="next"] .nx-view { overflow: hidden; touch-action: pan-y; } html[data-ui="next"] .nx-view > .nx-trk { margin: 0 12px; }
@@ -1642,18 +1644,18 @@ html[data-ui="next"] .nx-gr { position: relative; } html[data-ui="next"] .nx-gr.
 html[data-ui="next"] .nx-gw { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: var(--hs); border-top: 1px solid var(--line); } html[data-ui="next"] .nx-gw:first-of-type { border-top-color: transparent; }
 html[data-ui="next"] .nx-cal:is(.is-big, .is-two) .nx-gw { height: var(--hb); }
 html[data-ui="next"] .nx-cal.is-list .nx-gw:not(.has-sel) { display: none; } html[data-ui="next"] .nx-cal.is-list .nx-gw { border-top-color: transparent; }
-html[data-ui="next"] .nx-gw button { position: relative; display: flex; justify-content: center; align-items: flex-start; padding-top: .25rem; font-size: 1rem; font-weight: 600; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } html[data-ui="next"] .nx-gw button span { display: inline-grid; place-items: center; width: 1.75rem; height: 1.625rem; position: relative; z-index: 1; transition: color .18s; }
-html[data-ui="next"] .nx-gw .out { opacity: .32; } html[data-ui="next"] .nx-gw .tod span { color: var(--accent-ink); } html[data-ui="next"] .nx-gw .sel span { color: var(--bg); } html[data-ui="next"] .nx-gw .sel.tod span { color: var(--on-accent); }
+html[data-ui="next"] .nx-gw button { position: relative; display: flex; justify-content: center; align-items: flex-start; padding-top: .25rem; font-size: 1rem; font-weight: 500; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } html[data-ui="next"] .nx-gw button span { display: inline-grid; place-items: center; width: 1.75rem; max-width: 100%; height: 1.625rem; position: relative; z-index: 1; transition: color .18s; }
+html[data-ui="next"] .nx-gw button:is(.sel, .tod) { font-weight: 700; } html[data-ui="next"] .nx-gw .out { opacity: .32; } html[data-ui="next"] .nx-gw .tod span { color: var(--accent-ink); } html[data-ui="next"] .nx-gw .sel span { color: var(--bg); } html[data-ui="next"] .nx-gw .sel.tod span { color: var(--on-accent); }
 html[data-ui="next"] .nx-ring { position: absolute; z-index: 0; left: 0; top: 0; border-radius: 10px; background: var(--ink); transition: transform .34s var(--sp), background .2s; pointer-events: none; } html[data-ui="next"] .nx-ring.t { background: var(--accent-strong); }
 /* 칸 그림 두 겹 */
 html[data-ui="next"] .nx-l { position: absolute; inset: 0; z-index: 1; pointer-events: none; } html[data-ui="next"] .nx-l.p { visibility: hidden; }
 html[data-ui="next"] .nx-cal:is(.is-big, .is-two, .is-morph) .nx-l.p { visibility: visible; } html[data-ui="next"] .nx-cal:is(.is-big, .is-two):not(.is-morph) .nx-l.s { visibility: hidden; }
-html[data-ui="next"] .nx-l em { position: absolute; width: 14.2857%; box-sizing: border-box; padding: 0 1px; text-align: center; font-style: normal; font-size: min(.6563rem, 12px); font-weight: 500; letter-spacing: -.04em; line-height: 1.25; color: var(--sun); white-space: nowrap; overflow: hidden; }
+html[data-ui="next"] .nx-l em { position: absolute; width: 14.2857%; box-sizing: border-box; padding: 0 1px; text-align: center; font-style: normal; font-size: min(.6563rem, 12px); font-weight: 400; letter-spacing: -.01em; line-height: 1.25; color: var(--sun); white-space: nowrap; overflow: hidden; }
 html[data-ui="next"] .nx-l.s em { bottom: 1px; } html[data-ui="next"] .nx-cal.is-low .nx-l.s em { display: none; }
 html[data-ui="next"] .nx-l.p em { display: flex; justify-content: center; gap: 3px; height: calc(var(--pt) - 2px); align-items: center; font-size: .6875rem; } html[data-ui="next"] .nx-l.p em span { min-width: 0; overflow: hidden; text-overflow: clip; } html[data-ui="next"] .nx-l.p em b { flex: none; font-weight: 600; color: var(--ink-3); }
-html[data-ui="next"] .nx-l .fg { position: absolute; top: .3rem; transform: translateX(calc(-100% - 2px)); z-index: 2; }
+html[data-ui="next"] .nx-l .fg { position: absolute; top: .1rem; transform: translateX(-100%); z-index: 2; }
 html[data-ui="next"] .nx-br { position: absolute; height: 4px; border-radius: 2px; background: var(--c); font-style: normal; } html[data-ui="next"] .nx-br.out { opacity: .32; }
-html[data-ui="next"] .nx-br.tx { display: flex; align-items: center; gap: 2px; height: calc(var(--pt) - 2px); padding: 0 2px 0 6px; border-radius: 4px; font-size: .6875rem; font-weight: 500; letter-spacing: -.03em; background: var(--surface-2); box-shadow: inset 3px 0 0 var(--c); color: var(--ink); } html[data-ui="next"] .nx-br.tx > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; }
+html[data-ui="next"] .nx-br.tx { display: flex; align-items: center; gap: 2px; height: calc(var(--pt) - 2px); padding: 0 2px 0 6px; border-radius: 4px; font-size: .6875rem; font-weight: 500; letter-spacing: -.01em; background: var(--surface-2); box-shadow: inset 3px 0 0 var(--c); color: var(--ink); } html[data-ui="next"] .nx-br.tx > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; }
 html[data-ui="next"] .nx-br.tx.is-done { color: var(--ink-3); } html[data-ui="next"] .nx-br.tx.is-done :is(.pk-flag, .pk-imp) { opacity: .4; } html[data-ui="next"] .nx-br.tx.out { opacity: .4; }
 /* 손잡이 */
 html[data-ui="next"] .nx-grab { position: relative; z-index: 3; display: flex; justify-content: center; width: 100%; padding: 10px 0 8px; touch-action: none; cursor: grab; } html[data-ui="next"] .nx-grab::after { content: ""; position: absolute; inset: -6px 0 -8px; }
@@ -1661,7 +1663,7 @@ html[data-ui="next"] .nx-grab i { width: 40px; height: 4px; border-radius: 2px; 
 /* 아래 창 · 날짜 머리 */
 html[data-ui="next"] .nx-pn { background: var(--bg); } html[data-ui="next"] .nx-pn > * { transition: opacity .16s; } html[data-ui="next"] .nx-pn.is-away > * { opacity: .25; }
 html[data-ui="next"] .nx-dp { display: flex; align-items: center; gap: 0 10px; padding: 6px 20px 4px; background: var(--bg); } html[data-ui="next"] .nx-dp h2 { flex: 1 1 0; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-html[data-ui="next"] .nx-dp b { font-size: 1.875rem; line-height: 1; font-weight: 700; letter-spacing: -.04em; } html[data-ui="next"] .nx-dp h2 > span { font-size: 1rem; font-weight: 600; } html[data-ui="next"] .nx-dp small { font-size: .875rem; font-weight: 500; color: var(--ink-3); } html[data-ui="next"] .nx-dp .hol { color: var(--sun); } html[data-ui="next"] .nx-dp .now { color: var(--accent-ink); }
+html[data-ui="next"] .nx-dp b { font-size: 1.875rem; line-height: 1; font-weight: 700; letter-spacing: -.02em; } html[data-ui="next"] .nx-dp h2 > span { font-size: 1rem; font-weight: 700; } html[data-ui="next"] .nx-dp small { font-size: .875rem; font-weight: 400; color: var(--ink-3); } html[data-ui="next"] .nx-dp .hol { color: var(--sun); } html[data-ui="next"] .nx-dp .now { color: var(--accent-ink); }
 html[data-ui="next"] :is(.nx-now-btn, .nx-dn) { flex: none; margin: -4px -6px -4px 0; min-height: 44px; padding: 0 6px; font-size: .9375rem; font-weight: 600; color: var(--accent-ink); } html[data-ui="next"] .nx-dn { color: var(--ink-2); }
 html[data-ui="next"] .nx-pn .nx-bd { padding-top: 6px; }
 /* 아래 창만 스크롤(휴대폰) — 달력은 그 자리 */
@@ -1677,7 +1679,7 @@ html[data-ui="next"] .nx-cal.is-morph :is(.nx-gw, .nx-grab, .nx-pn) { will-chang
 html[data-ui="next"] .nx-cal.is-morph .nx-grab::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 100vh; background: var(--bg); }
 html[data-ui="next"] .nx-cal.is-morph { overflow: hidden; overflow: clip; }
 /* ── 목록 ── */
-html[data-ui="next"] .nx-lh { display: flex; align-items: center; padding: 12px 20px 10px; } html[data-ui="next"] .nx-lh h1 { margin: 0; font-size: 1.875rem; font-weight: 700; letter-spacing: -.03em; }
+html[data-ui="next"] .nx-lh { display: flex; align-items: center; padding: 12px 20px 10px; } html[data-ui="next"] .nx-lh h1 { margin: 0; font-size: 1.875rem; font-weight: 700; letter-spacing: -.02em; }
 html[data-ui="next"] .nx-li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 12px 20px; background: var(--bg); transition: background .15s; } html[data-ui="next"] .nx-li:active { background: var(--surface); }
 html[data-ui="next"] .nx-lm { position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--c); color: var(--slab); display: grid; place-items: center; font-size: 1.3125rem; font-weight: 700; }
 html[data-ui="next"] .nx-lm .list-photo { width: 48px; height: 48px; box-shadow: none; } html[data-ui="next"] .nx-lm .list-emoji { width: auto; font-size: 24px; }
@@ -1689,7 +1691,7 @@ html[data-ui="next"] .nx-lists > .nx-more { margin-top: 14px; }
 html[data-ui="next"] .nx-list { background: var(--bg); min-height: 100vh; }
 html[data-ui="next"] .nx-list header { margin-top: calc(-8px - var(--safe-t)); padding: calc(8px + var(--safe-t)) 20px 18px; background: var(--c); color: var(--slab); }
 html[data-ui="next"] .nx-list header .nx-ib { color: var(--slab); background: none; } html[data-ui="next"] .nx-list .nx-top > .nx-ib { margin-left: -12px; }
-html[data-ui="next"] .nx-list h1 { margin: 26px 0 0; font-size: clamp(2rem, 13vw, 3.125rem); line-height: 1.04; font-weight: 700; letter-spacing: -.05em; overflow-wrap: anywhere; } html[data-ui="next"] .nx-list h1 > :is(.list-photo, .list-emoji) { display: inline-block; vertical-align: -.06em; margin-right: 10px; } html[data-ui="next"] .nx-list header p { margin: 8px 0 0; font-size: 1rem; font-weight: 600; }
+html[data-ui="next"] .nx-list h1 { margin: 26px 0 0; font-size: clamp(2rem, 13vw, 3.125rem); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere; } html[data-ui="next"] .nx-list h1 > :is(.list-photo, .list-emoji) { display: inline-block; vertical-align: -.06em; margin-right: 10px; } html[data-ui="next"] .nx-list header p { margin: 8px 0 0; font-size: 1rem; font-weight: 600; }
 
 /* ── 함께 쓰는 창 · 부품 ── */
 html[data-ui="next"] .seg { background: var(--surface); border-radius: 14px; } html[data-ui="next"] .seg button { border-radius: 11px; min-height: 2.625rem; } html[data-ui="next"] .seg button[aria-pressed="true"] { background: var(--surface-2); box-shadow: none; }
@@ -1703,7 +1705,7 @@ html[data-ui="next"] .screen-settings .page-head { padding-top: 8px; }
 /* ── 넓은 화면 ── */
 @media (min-width: 768px) and (min-height: 560px) {
   html[data-ui="next"] .nx { max-width: 720px; margin: 0 auto; }
-  html[data-ui="next"] .nx-big { font-size: 166px; }
+  html[data-ui="next"] .nx-big { font-size: 158px; }
   html[data-ui="next"] { --h0: 4.5; }
   html[data-ui="next"] .nx-cbar { left: 248px; }
   html[data-ui="next"] .nx-list header { margin-top: 0; padding-top: 8px; border-radius: 22px; }
@@ -1716,20 +1718,27 @@ html[data-ui="next"] :is(textarea, input[type="text"], input:not([type]), [conte
 html[data-ui="next"] .nx-cal.is-two { max-width: 1180px; margin: 0 -20px calc(-1 * var(--mb)); display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 20px; align-items: start; }
 html[data-ui="next"] .is-two > :is(.nx-mh, .nx-dw, .nx-view) { grid-column: 1; }
 html[data-ui="next"] .is-two > .nx-pn { grid-column: 2; grid-row: 1 / -1; position: sticky; top: calc(var(--safe-t) + 20px); height: calc(100vh - var(--safe-t) - 20px); height: calc(100dvh - var(--safe-t) - 20px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-bottom: calc(24px + var(--safe-b)); box-sizing: border-box; }
-@media (min-width: 1480px) { html[data-ui="next"] .nx-cal.is-two { margin-left: auto; margin-right: auto; } }</style>
+@media (min-width: 1480px) { html[data-ui="next"] .nx-cal.is-two { margin-left: auto; margin-right: auto; } }
+/* 큰 달력에서 다른 달을 볼 때만 나오는 오늘로 가는 단추(반반 · 목록에서는 날짜 머리에 이미 있음) */
+html[data-ui="next"] .nx-go { display: none; min-height: 44px; padding: 0 10px; font-size: .9375rem; font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
+html[data-ui="next"] .is-big:not(.is-two) .nx-go:not(.is-off) { display: block; }
+html[data-ui="next"] .is-rest .v3-in { display: none; }
+</style>
 <!-- 버전 3(12-24) 모양 — 모든 규칙이 html[data-look="v3"] 아래 -->
 <style>
 /* ── 버전 3 (12-24) 모양 ── 모든 규칙이 html[data-look="v3"] 아래. 버전 2(next.css) 위에 얹힌다(작동 · 화면 코드는 같이 씀).
    뼈대 하나: 앱 아이콘의 '쌓인 칸'. 목록 색은 투명하게 깔지 않고 꽉 찬 칸 + 먹 글자로만 쓴다(다음 할 일 · 목록 · 달력 줄 · 끝낸 칸). 나머지는 바탕 / 카드 / 글자 3단으로 조용하게.
    막이 낀 느낌을 만들던 것 셋을 뺌: 반투명 색(달력 줄 50%) · 아래쪽 안개(nx-fade) · 흐린 회색 글자. 값의 대비 = _작업/대비 재기.py */
 html[data-look="v3"] {
-  --bg: #F0EFEC; --surface: #FFFFFF; --surface-2: #ECEAE7; --press: #E5E3DF; --line: #E2E0DC;
-  --ink: #15120F; --ink-2: #4A4642; --ink-3: #6A655F; --ink-3t: #6A655F;
+  --bg: #F0EFEC; --surface: #FFFFFF; --surface-2: #E2DFD9; --press: #D8D5CF; --line: #E2E0DC;   /* 칩 · 휠 · 꺼진 스위치의 면. 바탕과 너무 가까우면 녹아 보임(12-25) */
+  --ink: #15120F; --ink-2: #4A4642; --ink-3: #65605A; --ink-3t: #65605A;
   --accent: #FF6A2B; --accent-strong: #FF6A2B; --accent-ink: #BE3D00; --accent-soft: #FFE9DE; --on-accent: #15120F;
   --flag: #D9272F; --sun: #C8372F; --sat: #2F62B5; --scrim: rgba(21, 18, 15, .42);
   --c-green: #2FC287; --c-blue: #4F93FF; --c-teal: #22B9CB; --c-pink: #FF76AE; --c-violet: #A183FF; --c-orange: #FF7A3D; --c-yellow: #FFC928; --c-gray: #A3A6AE; --c-none: #A3A6AE;
   --slab: #15120F; --edge: 28%; --plain: #FFFFFF; --quiet: #E9E7E3;
   --r-card: 22px; --r-sheet: 28px; --r-field: 14px;
+  /* 글자 크기는 이 일곱 단계만(12-25) — 34 화면 제목 · 22 하나만 크게 · 17 본문과 단추 · 15 곁글 · 13 작은 이름표 · 12 아래 탭 · 11 달력 칸. 1px만 다른 크기를 새로 만들지 않는다(전에는 17가지가 섞여 정돈이 안 돼 보임) */
+  --fs-title: 2.125rem; --fs-head: 1.375rem; --fs-body: 1.0625rem; --fs-sub: .9375rem; --fs-small: .8125rem;
 }
 html[data-look="v3"][data-theme="graphite"] {
   --bg: #17181B; --surface: #26282D; --surface-2: #383B42; --press: #383B42; --line: #2E3036;
@@ -1748,23 +1757,26 @@ html[data-look="v3"][data-theme="dark"] {
 /* 큰 색 면(다음 할 일 · 목록)은 따뜻한 미색을 섞어 눈부시지 않게. 투명이 아니라 섞은 꽉 찬 색이라 막이 끼지 않는다 */
 html[data-look="v3"] :is(.is-next, .nx-li, .nx-list) { --f: var(--c); --f: color-mix(in srgb, var(--c) 74%, #FFE9D2); }
 html[data-look="v3"] .is-next.no-l { --f: var(--accent); --f: color-mix(in srgb, var(--accent) 74%, #FFE9D2); }
+/* 어두운 화면에서는 미색 대신 먹색을 조금 — 검은 바탕 위의 큰 색 면이 번쩍이지 않게 */
+html[data-look="v3"]:is([data-theme="dark"], [data-theme="graphite"]) :is(.is-next, .nx-li, .nx-list) { --f: color-mix(in srgb, var(--c) 86%, #15120F); }
+html[data-look="v3"]:is([data-theme="dark"], [data-theme="graphite"]) .is-next.no-l { --f: color-mix(in srgb, var(--accent) 86%, #15120F); }
 html[data-look="v3"] { --mb: calc(var(--safe-b) + 104px); --h0: 4.125; }
 html[data-look="v3"] .nx-ib { color: var(--ink); }
 
 /* ── 하루 머리 ── */
-html[data-look="v3"] .nx-top h1 { font-size: .9375rem; font-weight: 600; color: var(--ink-2); }
-html[data-look="v3"] :is(.nx-lu, .nx-hol) { font-size: .9375rem; }
+html[data-look="v3"] .nx-top h1 { font-size: var(--fs-sub); font-weight: 500; color: var(--ink-2); }
+html[data-look="v3"] :is(.nx-lu, .nx-hol) { font-size: var(--fs-sub); }
 html[data-look="v3"] .v3-ttl { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; }
-html[data-look="v3"] .v3-ttl strong { display: block; font-size: 2.125rem; line-height: 1.14; font-weight: 700; letter-spacing: -.045em; word-spacing: .02em; }
-html[data-look="v3"] .v3-ttl p { margin: 5px 0 0; font-size: 1.0625rem; font-weight: 600; color: var(--ink-2); }
-html[data-look="v3"] .nx-pile { position: relative; flex: none; width: 64px; height: 64px; border-radius: 19px; background: var(--surface); overflow: hidden; transition: transform .16s var(--ease); }
+html[data-look="v3"] .v3-ttl strong { display: block; font-size: var(--fs-title); line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+html[data-look="v3"] .v3-ttl p { margin: 3px 0 0; font-size: var(--fs-body); font-weight: 500; color: var(--ink-2); }
+html[data-look="v3"] .nx-pile { position: relative; flex: none; width: 64px; height: 64px; border-radius: 18px; background: var(--surface); overflow: hidden; transition: transform .16s var(--ease); }
 html[data-look="v3"] .nx-pile:active { transform: scale(.94); }
 html[data-look="v3"] .nx-pile:active .nx-slab { opacity: 1; }
 html[data-look="v3"] .nx-slab { border-radius: 2px; }
 html[data-look="v3"] .nx-wk { padding: 14px 12px 4px; }
-html[data-look="v3"] .nx-wk button { min-height: 4.25rem; border-radius: 18px; gap: 3px; font-size: 1.125rem; font-weight: 700; color: var(--ink); transition: background .2s, transform .14s var(--ease); }
+html[data-look="v3"] .nx-wk button { min-height: 4.25rem; border-radius: 18px; gap: 3px; font-size: var(--fs-body); font-weight: 500; color: var(--ink); transition: background .2s, transform .14s var(--ease); }
 html[data-look="v3"] .nx-wk button:active { transform: scale(.94); }
-html[data-look="v3"] .nx-wk small { font-size: .8125rem; font-weight: 600; color: var(--ink-3); }
+html[data-look="v3"] .nx-wk small { font-size: var(--fs-small); font-weight: 400; color: var(--ink-3); }
 html[data-look="v3"] .nx-wk :is(.sun, .sun small) { color: var(--sun); }
 html[data-look="v3"] .nx-wk :is(.sat, .sat small) { color: var(--sat); }
 html[data-look="v3"] .nx-wk :is(.tdy, .tdy small) { color: var(--accent-ink); }
@@ -1774,18 +1786,18 @@ html[data-look="v3"] .v3-dt { display: flex; gap: 2px; height: 5px; }
 html[data-look="v3"] .v3-dt i { width: 9px; height: 5px; border-radius: 1.5px; background: var(--c); }
 
 /* ── 줄 = 카드 묶음 ── */
-html[data-look="v3"] .nx-lb { padding: 24px 24px 9px; font-size: 1rem; font-weight: 700; color: var(--ink); }
+html[data-look="v3"] .nx-lb { padding: 24px 20px 9px; font-size: var(--fs-sub); font-weight: 700; color: var(--ink-2); }
 html[data-look="v3"] .nx-bd { padding-top: 12px; }
 html[data-look="v3"] .nx-bd > .nx-sec:first-child > .nx-lb { padding-top: 8px; }
 html[data-look="v3"] .nx-sec + .nx-sec > .nx-g:first-child { margin-top: 12px; }
 html[data-look="v3"] .nx-g { margin: 0 14px; padding: 6px 0; border-radius: var(--r-card); background: var(--surface); }
-html[data-look="v3"] .nx-w { --cs: calc(26px * var(--text-scale, 1)); background: var(--surface); border-radius: 16px; }
+html[data-look="v3"] .nx-w { --cs: calc(26px * var(--text-scale, 1)); background: var(--surface); border-radius: 18px; }
 html[data-look="v3"] .nx-r { min-height: 58px; padding: 0 18px 0 16px; background: var(--surface); }
 html[data-look="v3"] .nx-tt { padding: 11px 0; }
-html[data-look="v3"] .nx-tt p { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
-html[data-look="v3"] .nx-tm { font-size: 1rem; font-weight: 600; color: var(--ink); }
-html[data-look="v3"] .nx-tm small { font-size: .875rem; font-weight: 500; color: var(--ink-3); }
-html[data-look="v3"] .nx-sub { font-size: .9375rem; }
+html[data-look="v3"] .nx-tt p { font-size: var(--fs-body); font-weight: 500; }
+html[data-look="v3"] .nx-tm { font-size: var(--fs-sub); font-weight: 500; color: var(--ink-2); }
+html[data-look="v3"] .nx-tm small { font-size: var(--fs-small); font-weight: 400; color: var(--ink-3); }
+html[data-look="v3"] .nx-sub { font-size: var(--fs-sub); }
 html[data-look="v3"] .nx-ck b, html[data-look="v3"] .nx-ck b::before { border-radius: 34%; }
 html[data-look="v3"] .nx-ck b { box-shadow: inset 0 0 0 2.25px var(--c); box-shadow: inset 0 0 0 2.25px color-mix(in srgb, var(--slab) var(--edge), var(--c)); }
 html[data-look="v3"] .nx-tick i { width: 16px; height: 5px; border-radius: 1.5px; }
@@ -1793,19 +1805,19 @@ html[data-look="v3"] .is-rest { --cs: calc(20px * var(--text-scale, 1)); }
 html[data-look="v3"] .is-rest .nx-r { min-height: 42px; grid-template-columns: calc(26px * var(--text-scale, 1)) minmax(0, 1fr) auto; }
 html[data-look="v3"] .is-rest .nx-ck { margin: -2px calc((26px * var(--text-scale, 1) - 44px) / 2); }
 html[data-look="v3"] .is-rest .nx-tt { padding: 4px 0; }
-html[data-look="v3"] .is-rest .nx-tt p { font-size: 1rem; font-weight: 500; }
-html[data-look="v3"] .is-rest .nx-tm { font-size: .875rem; font-weight: 500; }
+html[data-look="v3"] .is-rest .nx-tt p { font-size: var(--fs-sub); font-weight: 400; }
+html[data-look="v3"] .is-rest .nx-tm { font-size: var(--fs-small); font-weight: 400; }
 html[data-look="v3"] .is-done :is(.nx-tt p, .nx-tm) { color: var(--ink-3); }
 html[data-look="v3"] :is(.nx-w.is-new .nx-r, .nx-r.is-new) { animation-name: v3-new; }
 @keyframes v3-new { 0%, 45% { background: var(--surface-2); } 100% { background: var(--surface); } }
 
 /* 다음 할 일 — 한 화면에 색이 꽉 찬 칸은 이것 하나 */
-html[data-look="v3"] .is-next:not(.op) { margin: 2px 8px; border-radius: 17px; }
-html[data-look="v3"] .is-next:not(.op) .nx-r { min-height: 88px; padding: 0 16px 0 14px; background: var(--f); color: var(--slab); border-radius: 17px; }
-html[data-look="v3"] .is-next:not(.op) .nx-tt p { font-size: 1.375rem; line-height: 1.25; font-weight: 700; letter-spacing: -.035em; color: var(--slab); }
+html[data-look="v3"] .is-next:not(.op) { margin: 2px 8px; border-radius: 18px; }
+html[data-look="v3"] .is-next:not(.op) .nx-r { min-height: 88px; padding: 0 10px 0 8px; background: var(--f); color: var(--slab); border-radius: 18px; }   /* 바깥 여백 8px를 더하면 다른 줄의 체크 · 시각과 같은 세로줄 */
+html[data-look="v3"] .is-next:not(.op) .nx-tt p { font-size: var(--fs-head); line-height: 1.3; font-weight: 700; letter-spacing: -.015em; color: var(--slab); }
 html[data-look="v3"] .is-next:not(.op) :is(.nx-tm, .nx-tm small, .nx-sub, .title-flag, .nx-mk) { color: var(--slab); }
-html[data-look="v3"] .is-next:not(.op) .nx-tm { font-size: 1.125rem; font-weight: 700; }
-html[data-look="v3"] .is-next .nx-sub { font-weight: 600; }
+html[data-look="v3"] .is-next:not(.op) .nx-tm { font-size: var(--fs-body); font-weight: 700; }
+html[data-look="v3"] .is-next .nx-sub { font-weight: 500; }
 html[data-look="v3"] .op .v3-in { display: none; }
 html[data-look="v3"] .is-next:not(.op) .nx-ck b { box-shadow: inset 0 0 0 2.5px var(--slab); }
 html[data-look="v3"] .is-next:not(.op) .nx-ck b::before { background: var(--slab); }
@@ -1815,7 +1827,7 @@ html[data-look="v3"] .is-next:not(.op) .nx-tick i.f { background: var(--slab); }
 
 /* 펼친 줄 — 둘레를 흐리게 하지 않고 펼친 칸만 한 겹 올린다 */
 html[data-look="v3"] .has-op :is(.nx-w:not(.op), .nx-now, .nx-lb, .nx-more, .nx-bulk) { opacity: 1; }
-html[data-look="v3"] .nx-w.op { margin: 2px 8px; border-radius: 17px; }
+html[data-look="v3"] .nx-w.op { margin: 2px 8px; border-radius: 18px; }
 html[data-look="v3"] :is(.nx-w.op, .nx-w.op .nx-r, .op .nx-sb) { background: var(--surface-2); }
 html[data-look="v3"] .nx-w.op .nx-r { padding: 0 10px 0 8px; }
 html[data-look="v3"] .nx-in { padding-left: calc(22px + 26px * var(--text-scale, 1)); }
@@ -1825,13 +1837,13 @@ html[data-look="v3"] .op .nx-tick i { background: var(--surface); }
 html[data-look="v3"] .op .nx-tick i.f { background: var(--c); }
 html[data-look="v3"] .nx-ac button { background: var(--surface); }
 html[data-look="v3"] .nx-ac .del { background: none; }
-html[data-look="v3"] .nx-more { padding: 8px 24px; color: var(--ink-2); }
+html[data-look="v3"] .nx-more { padding: 8px 20px; color: var(--ink-2); }
 html[data-look="v3"] .nx-g + .nx-more { margin-top: 4px; }
 html[data-look="v3"] .nx-bulk { padding: 10px 14px 4px; }
 html[data-look="v3"] .nx-no { margin: 0 14px; padding: 22px 20px; border-radius: var(--r-card); background: var(--surface); }
-html[data-look="v3"] .nx-no p { font-weight: 600; font-size: 1.125rem; }
-html[data-look="v3"] .nx-no .s { font-weight: 500; }
-html[data-look="v3"] .nx .skipped { padding: 0 24px; }
+html[data-look="v3"] .nx-no p { font-weight: 700; font-size: var(--fs-body); }
+html[data-look="v3"] .nx-no .s { font-weight: 400; }
+html[data-look="v3"] .nx .skipped { padding: 0 20px; }
 html[data-look="v3"] .nx-mini i { height: 4px; }
 
 /* ── 아래 줄 ── 안개 없이 또렷한 한 줄 */
@@ -1840,75 +1852,97 @@ html[data-look="v3"] .nx-fade { display: none; }
 html[data-look="v3"] .nx-dock { align-items: center; gap: 8px; }
 html[data-look="v3"] .nx-tabs { background: none; padding: 0; height: 62px; }
 html[data-look="v3"] .nx-pin { display: none; }
-html[data-look="v3"] .nx-tabs button { gap: 4px; font-weight: 700; transition: color .2s, transform .14s var(--ease); }
+html[data-look="v3"] .nx-tabs button { gap: 4px; font-weight: 500; transition: color .2s, transform .14s var(--ease); }
+html[data-look="v3"] .nx-tabs button[aria-current] { font-weight: 700; }
 html[data-look="v3"] .nx-tabs button:active { transform: scale(.94); }
-html[data-look="v3"] .nx-plus { width: 60px; height: 48px; margin-right: 6px; border-radius: 17px; }
+html[data-look="v3"] .nx-plus { width: 60px; height: 48px; margin-right: 6px; border-radius: 18px; }
 
 /* ── 적기 ── */
-html[data-look="v3"] .nx-wr { font-size: 1.625rem; font-weight: 700; letter-spacing: -.035em; }
+html[data-look="v3"] .nx-wr { font-size: var(--fs-head); font-weight: 700; letter-spacing: -.015em; }
 html[data-look="v3"] .nx-mir mark { box-shadow: none; }
 html[data-look="v3"] .nx-pv { border-radius: 18px; }
-html[data-look="v3"] .nx-pv b { border-radius: 34%; }
-html[data-look="v3"] .nx-pv p { font-weight: 600; font-size: 1.125rem; }
-html[data-look="v3"] .nx-pv .w { font-size: .9375rem; }
-html[data-look="v3"] .nx-cs button { min-height: 44px; font-weight: 600; }
-html[data-look="v3"] .nx-put { min-height: 58px; border-radius: 19px; font-size: 1.125rem; }
+html[data-look="v3"] .nx-pv b { border-radius: 34%; box-shadow: inset 0 0 0 2px var(--c); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--slab) var(--edge), var(--c)); }
+html[data-look="v3"] .nx-sbx b { box-shadow: inset 0 0 0 1.75px var(--c); box-shadow: inset 0 0 0 1.75px color-mix(in srgb, var(--slab) var(--edge), var(--c)); }
+html[data-look="v3"] .nx-pv p { font-weight: 500; font-size: var(--fs-body); }
+html[data-look="v3"] .nx-pv .w { font-size: var(--fs-sub); }
+html[data-look="v3"] .nx-cs button { min-height: 44px; font-weight: 500; }
+html[data-look="v3"] .nx-put { min-height: 58px; border-radius: 18px; font-size: var(--fs-body); }
 
 /* ── 달력 ── */
 html[data-look="v3"] .nx-mh { align-items: center; padding: 4px 20px 8px; min-height: 52px; }
 html[data-look="v3"] .nx-mh h1 { align-items: baseline; }
-html[data-look="v3"] .nx-mh .n { font-size: 2.125rem; line-height: 1.2; letter-spacing: -.045em; margin: 0; padding: 0; }
-html[data-look="v3"] .nx-mh .y { display: flex; align-items: baseline; gap: 9px; margin: 0 0 0 1px; font-size: 2.125rem; line-height: 1.2; font-weight: 700; letter-spacing: -.045em; }
-html[data-look="v3"] .nx-mh .y span { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; }
+html[data-look="v3"] .nx-mh .n { font-size: var(--fs-title); line-height: 1.2; letter-spacing: -.02em; margin: 0; padding: 0; }
+html[data-look="v3"] .nx-mh .y { display: flex; align-items: baseline; gap: 9px; margin: 0 0 0 1px; font-size: var(--fs-title); line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+html[data-look="v3"] .nx-mh .y span { font-size: var(--fs-body); font-weight: 500; letter-spacing: 0; }
 html[data-look="v3"]:not(:lang(ko)) .nx-mh .n { display: none; }   /* 영어는 'December 2026' — 숫자 12는 겹침 */
-html[data-look="v3"] .nx-dw { font-size: .875rem; font-weight: 600; padding-top: 4px; }
+html[data-look="v3"] .nx-dw { font-size: var(--fs-small); font-weight: 500; padding-top: 4px; }
 html[data-look="v3"] .nx-dw::before { display: none; }
 html[data-look="v3"] .nx-gw { border-top: 0; }
-html[data-look="v3"] .nx-gw button { font-size: 1.0625rem; font-weight: 700; }
+html[data-look="v3"] .nx-gw button { font-size: var(--fs-body); font-weight: 500; }
 html[data-look="v3"] .nx-gw button span { width: 2rem; height: 1.75rem; }
-html[data-look="v3"] .nx-gw button.out { opacity: 1; color: var(--ink-3); font-weight: 500; }
+html[data-look="v3"] .nx-gw button.out { opacity: 1; color: var(--ink-3); }
 html[data-look="v3"] .nx-gw .out:is(.sun, .sat):not(.sel) { color: var(--ink-3); }
 html[data-look="v3"] .nx-l em.out { opacity: 1; color: var(--ink-3); }
 html[data-look="v3"] .nx-br { height: 5px; border-radius: 2px; margin-top: 3px; }
 html[data-look="v3"] .nx-br.out { opacity: .4; }
-html[data-look="v3"] .nx-br.tx { height: calc(var(--pt) - 2px); border-radius: 5px; margin-top: 0; padding: 0 2px 0 4px; background: var(--c); box-shadow: none; color: var(--slab); font-weight: 600; }
+html[data-look="v3"] .nx-br.tx { height: calc(var(--pt) - 2px); border-radius: 5px; margin-top: 0; padding: 0 2px 0 4px; background: var(--c); box-shadow: none; color: var(--slab); font-weight: 500; }
 html[data-look="v3"] .nx-br.tx[style*="c-none"] { background: var(--plain); color: var(--ink); }   /* 목록 없는 일 = 색 없는 카드 */
-html[data-look="v3"] .nx-br.tx.is-done { background: var(--quiet); color: var(--ink-3); font-weight: 500; }
+html[data-look="v3"] .nx-br.tx.is-done { background: var(--quiet); color: var(--ink-3); font-weight: 400; }
 html[data-look="v3"] .nx-br.tx.out { opacity: .45; }
+/* 앞뒤 달의 칸도 투명하게 비치지 않고 바탕을 섞은 꽉 찬 색으로(못 섞는 옛 기기만 위의 투명 값) */
+@supports (background: color-mix(in srgb, red, blue)) {
+  html[data-look="v3"] :is(.nx-br.out, .nx-br.tx.out) { opacity: 1; background: color-mix(in srgb, var(--c) 40%, var(--bg)); }
+  html[data-look="v3"] .nx-br.tx.out { color: var(--ink); }
+  html[data-look="v3"] .nx-br.tx.out[style*="c-none"] { background: var(--plain); color: var(--ink-3); }
+  html[data-look="v3"] .nx-br.tx.out.is-done { background: var(--quiet); color: var(--ink-3); }
+}
 html[data-look="v3"] .nx-br.tx:not(.is-done, [style*="c-none"]) .pk-flag { color: inherit; }   /* 색 칸 위의 깃발은 글자색 — 빨강이 색과 섞여 안 보임 */
-html[data-look="v3"] .nx-dp { padding: 6px 24px 4px; }
-html[data-look="v3"] .nx-dp b { font-size: 1.625rem; }
-html[data-look="v3"] .nx-dp h2 > span { font-size: 1.375rem; font-weight: 700; letter-spacing: -.03em; }
-html[data-look="v3"] .nx-dp small { font-size: .9375rem; }
+html[data-look="v3"] .nx-dp { padding: 6px 20px 4px; }
+html[data-look="v3"] .nx-dp b { font-size: var(--fs-head); }
+html[data-look="v3"] .nx-dp h2 > span { font-size: var(--fs-head); font-weight: 700; letter-spacing: -.015em; }
+html[data-look="v3"] .nx-dp small { font-size: var(--fs-sub); }
 
 /* ── 목록 = 꽉 찬 칸을 쌓은 모양 ── */
 html[data-look="v3"] .nx-lh { padding: 4px 20px 12px; min-height: 52px; }
-html[data-look="v3"] .nx-lh h1 { font-size: 2.125rem; letter-spacing: -.045em; }
+html[data-look="v3"] .nx-lh h1 { font-size: var(--fs-title); letter-spacing: -.02em; }
 html[data-look="v3"] .nx-li { grid-template-columns: minmax(0, 1fr) auto; width: calc(100% - 28px); min-height: 92px; margin: 0 14px 5px; padding: 14px 18px 14px 20px; border-radius: var(--r-card); background: var(--f); color: var(--slab); }
 html[data-look="v3"] .nx-li:not(.is-shifting, .is-settling, .is-flip, .is-lifted, .is-free) { transition: transform .16s var(--ease); }
 html[data-look="v3"] .nx-li:active { background: var(--f); transform: scale(.975); }
-html[data-look="v3"] .nx-li strong { font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -.035em; }
-html[data-look="v3"] .nx-li span span { margin-top: 4px; font-size: .9375rem; font-weight: 600; color: var(--slab); }
-html[data-look="v3"] .nx-li .nx-lm { order: 2; background: none; color: var(--slab); font-size: 2rem; letter-spacing: -.04em; min-width: 48px; width: auto; justify-items: end; }
+html[data-look="v3"] .nx-li strong { font-size: var(--fs-head); line-height: 1.25; font-weight: 700; letter-spacing: -.015em; }
+html[data-look="v3"] .nx-li span span { margin-top: 3px; font-size: var(--fs-sub); font-weight: 500; color: var(--slab); }
+html[data-look="v3"] .nx-li .nx-lm { order: 2; background: none; color: var(--slab); font-size: var(--fs-head); letter-spacing: -.01em; min-width: 48px; width: auto; justify-items: end; }
 html[data-look="v3"] .nx-li .nx-lm i { background: var(--slab); color: var(--c); box-shadow: none; }
 html[data-look="v3"] .nx-li .nx-lm .list-emoji { font-size: 32px; }
 html[data-look="v3"] .nx-li.is-add, html[data-look="v3"] .nx-li.is-add:active { min-height: 64px; background: var(--surface); color: var(--ink); }
-html[data-look="v3"] .nx-li.is-add strong { font-size: 1.125rem; letter-spacing: -.02em; }
+html[data-look="v3"] .nx-li.is-add strong { font-size: var(--fs-body); letter-spacing: -.01em; }
 html[data-look="v3"] .nx-li.is-add .nx-lm { box-shadow: none; color: var(--ink); height: 40px; }
-html[data-look="v3"] .nx-list h1 { margin-top: 14px; font-size: clamp(2rem, 11vw, 2.75rem); }
+html[data-look="v3"] .nx-list h1 { margin-top: 14px; font-size: var(--fs-title); line-height: 1.2; }
 html[data-look="v3"] .nx-list header { background: var(--f); padding-bottom: 22px; border-radius: 0 0 26px 26px; }
 html[data-look="v3"] .nx-list header .nx-ib { color: var(--slab); }
 
 /* ── 함께 쓰는 창 · 부품 ── */
+/* 창 · 설정 · 고르기의 글자도 같은 단계 · 같은 굵기(400 · 500 · 700)로. 원래 값은 버전 1의 것이라 여기서만 바꾼다 */
+html[data-look="v3"] :where(button, input, textarea, select) { letter-spacing: inherit; }
+html[data-look="v3"] :is(.prop-label, .opt-label, .sheet-title, .close-date, .day-rel, .title-sub, .sub-text, .mini-title, .size-label, .mark-name, .flag-toggle, .btn, .set-row .text-btn) { font-size: var(--fs-body); }
+html[data-look="v3"] :is(.prop-value, .chip, .chip-sub, .occ-date, .back-btn, .size-val, .mini-day, .cal-num, .delete-btn, .menu-delete, .side-item, .toast, .nx-list header p) { font-size: var(--fs-sub); }
+html[data-look="v3"] :is(.opt-sub, .prop-sub, .mini-dow, .nx-nt, .nx-cls) { font-size: var(--fs-small); }
+html[data-look="v3"] :is(.wheel-item, .detail-title) { font-size: var(--fs-head); }
+html[data-look="v3"] .field { font-size: max(16px, var(--fs-body)); }
+html[data-look="v3"] :is(.block-label, .section-head) { padding-left: 0; }   /* 이름표도 제목 · 카드와 같은 왼쪽 끝 */
+html[data-look="v3"] :is(.sheet-title, .close-date, .day-rel, .title-sub, .btn, .wheel-item.is-on, .size-ga, .nx-cbar, .nx-un, .mini-day.is-today, .mini-day.is-sel .md-n, .cal-cell.is-sel .cal-num) { font-weight: 700; }
+html[data-look="v3"] :is(.flag-toggle, .flag-toggle span, .prop-value, .chip, .back-btn, .size-val, .mini-day, .cal-num, .delete-btn, .menu-delete, .text-btn, .section-label, .accent-name, .side-item, .toast, .qa-keep, .nx-ac button, .nx-more, .nx-cls, .nx-dn, .nx-now-btn, .nx-go, .nx-bulk button, .nx-list header p, .nx-l.p em b) { font-weight: 500; }
+html[data-look="v3"] :is(.chip-sub, .mini-dow, .nx-nt) { font-weight: 400; }
+html[data-look="v3"] :is(.nx-sb, .nx-add-sub) { font-size: max(16px, var(--fs-body)); }
+html[data-look="v3"] .nx-l.s em { font-size: min(.6875rem, 12px); }
 /* 체크는 어디서나 네모 칸 + 목록 색 */
 html[data-look="v3"] .check { border-radius: 34%; border-width: 2.25px; }
 html[data-look="v3"] .detail-sheet .check { --ring: var(--tc); --ring: color-mix(in srgb, var(--slab) var(--edge), var(--tc)); --done: var(--tc); --on-done: var(--slab); }
 html[data-look="v3"] .seg { background: var(--surface-2); }
-html[data-look="v3"] .seg button { font-weight: 600; }
-html[data-look="v3"] .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-html[data-look="v3"] .btn { border-radius: 19px; min-height: 54px; font-weight: 700; }
+html[data-look="v3"] .seg button { font-size: var(--fs-sub); font-weight: 500; }
+html[data-look="v3"] .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 700; }
+html[data-look="v3"] .btn { border-radius: 18px; min-height: 54px; font-weight: 700; }
 html[data-look="v3"] .mini-switch::after { background: #FFFFFF; }
-html[data-look="v3"] .screen-settings .title { font-size: 2.125rem; letter-spacing: -.045em; }
+html[data-look="v3"] .screen-settings .title { font-size: var(--fs-title); letter-spacing: -.02em; }
 html[data-look="v3"] :is(.seg-dot, .ob-swatch).is-light { background: #F0EFEC; }
 html[data-look="v3"] :is(.seg-dot, .ob-swatch).is-graphite { background: #17181B; }
 html[data-look="v3"] :is(.seg-dot, .ob-swatch).is-dark { background: #000000; }
@@ -1916,11 +1950,17 @@ html[data-look="v3"] :is(.seg-dot, .ob-swatch).is-dark { background: #000000; }
 @media (min-width: 768px) and (min-height: 560px) {
   html[data-look="v3"] { --h0: 4.75; }
   html[data-look="v3"] .nx-list header { border-radius: 26px; margin: 0 14px; }
-  html[data-look="v3"] .side-item { font-weight: 600; }
+  html[data-look="v3"] .side-item[aria-current="page"] { font-weight: 700; }
 }
 html[data-look="v3"] .nx-say { display: none; }
-html[data-look="v3"] .drag-tip { margin: 0 24px 8px; }
-html[data-look="v3"] .is-next:not(.op) .task-grip { color: var(--slab); }</style>
+html[data-look="v3"] .drag-tip { margin: 0 20px 8px; }
+html[data-look="v3"] .is-next:not(.op) .task-grip { color: var(--slab); }
+html[data-look="v3"] .nx-li .task-grip { color: var(--slab); }
+html[data-look="v3"] .swatch { color: var(--slab); }   /* 색 칸 위 표시는 어디서나 먹색 */
+html[data-look="v3"] .pick-alert { background: var(--surface); }   /* 꺼진 스위치와 같은 색이라 스위치가 안 보이던 것 */
+html[data-look="v3"] .nx-go { font-size: var(--fs-sub); }
+html[data-look="v3"][data-theme="light"] .nx-ac .del { color: #B81D25; }   /* 진해진 면 위에서도 또렷하게(대비 4.9) */
+</style>
 </head>
 <body>
 <div id="app" class="app">
@@ -1933,7 +1973,7 @@ html[data-look="v3"] .is-next:not(.op) .task-grip { color: var(--slab); }</style
 <div id="toast" class="toast-host" aria-live="polite"></div>
 
 <!-- 불러오는 순서 = 층 순서. 아래층(core · domain)은 위층(screens)을 모른다. 설계 = 기획/기획서.md 5절 -->
-<script>window.APP_VERSION = "0.1.0 \u00b7 59599efb";</script>
+<script>window.APP_VERSION = "0.1.0 \u00b7 44ca154f";</script>
 <script>
 /* 날짜 · id · 작은 도구. 날짜는 늘 'YYYY-MM-DD' 글자(기기 시간대 기준)로 다룬다. */
 window.App = window.App || {};
@@ -2181,6 +2221,8 @@ App.lang.ko = {
   'kept.real': '바꾸기 전 내 할 일', 'kept.first': '처음 남긴 내 할 일', 'kept.fresh': '처음부터 다시 쓴 할 일', 'kept.sample': '써 본 예시',
   'kept.q': '{date} {time} 백업으로 되돌릴까요?', 'kept.text': '할 일이 모두 그때로 돌아가요. 그 뒤에 더하거나 고친 건 없어져요. 지금 할 일도 여기 남겨 두니 다시 돌아올 수 있어요.', 'kept.ok': '되돌리기', 'kept.done': '{date} {time} 백업으로 되돌렸어요',
   'rescue.toast': '저장된 기록을 읽지 못해 지난번 사본으로 열었어요. 원래 기록은 따로 남겨 두었어요',
+  'rescue.empty': '저장된 기록을 읽지 못해 빈 화면으로 열었어요. 원래 기록은 따로 남겨 두었어요', 'rescue.emptyAuto': '저장된 기록을 읽지 못했어요. 설정 › 백업의 \'자동 백업으로 되돌리기\'로 되찾을 수 있어요',
+  'rescue.locked': '저장된 기록을 읽지 못했어요. 원래 기록을 지키려고 지금 고치는 건 저장하지 않아요',
   'wheel.period': '오전 · 오후', 'wheel.hour': '시', 'wheel.minute': '분',
   /* 홈 화면 위젯(안드로이드) — 요약이 없거나 7일 넘게 낡으면 낡은 목록 대신 이 한 줄 (설계 확정안 · 나중에 붙일 것 4절) */
   'widget.stale': '앱을 열면 오늘 할 일이 보여요', 'widget.add': '할 일 넣기', 'widget.doneMark': '끝냄'
@@ -2210,8 +2252,8 @@ App.lang = App.lang || {};
     'today.movedTomorrow': { one: 'Moved 1 task to tomorrow', other: 'Moved {n} tasks to tomorrow' },
     'sec.repeatAllDone': 'All done', 'cal.missedShow': 'Show what was left', 'cal.missedHide': 'Hide what was left', 'today.moveAllN': { one: 'Move 1 to today', other: 'Move {n} to today' }, 'today.clearAll': 'Set all to no date',
     'today.clearedN': { one: '1 task now has no date', other: '{n} tasks now have no date' },
-    'late.range': '{a} – {b}', 'late.moveQ': { one: 'Move 1 overdue task to today?', other: 'Move {n} overdue tasks to today?' }, 'late.moveText': 'All tasks from {range} become today’s tasks.', 'late.moveOk': 'Move to today',
-    'late.clearQ': { one: 'Remove the date from 1 overdue task?', other: 'Remove the dates from {n} overdue tasks?' }, 'late.clearText': 'All tasks from {range} stay with no date. Their reminders turn off too.', 'late.clearOk': 'Remove dates',
+    'late.range': '{a} – {b}', 'late.moveQ': { one: 'Move 1 earlier task to today?', other: 'Move {n} earlier tasks to today?' }, 'late.moveText': 'All tasks from {range} become today’s tasks.', 'late.moveOk': 'Move to today',
+    'late.clearQ': { one: 'Remove the date from 1 earlier task?', other: 'Remove the dates from {n} earlier tasks?' }, 'late.clearText': 'All tasks from {range} stay with no date. Their reminders turn off too.', 'late.clearOk': 'Remove dates',
     'today.doneYesterdayTitle': 'Done yesterday', 'today.closeYesterday': 'Wrap up yesterday', 'today.doneYesterday': 'What I did yesterday', 'today.toToday': 'Today', 'today.allToToday': 'Move all to today', 'cal.alsoDone': 'From other days, done this day',
     'rep.weekRow': 'Weekly', 'menu.repeat': 'Repeat', 'menu.priority': 'Priority',
     'qa.nextDayHint': 'That time has passed, so it goes on {date}', 'prop.repeatUntil': 'Repeat ends', 'detail.cleared': 'Removed: {what}', 'trash.listRow': 'List · {name}',
@@ -2378,11 +2420,13 @@ App.lang = App.lang || {};
     'kept.row': 'Restore an automatic backup', 'kept.sub': 'Saved once a day, and right before changing many tasks at once', 'kept.title': 'Automatic backups',
     'kept.intro': 'If you changed or deleted tasks by mistake, restore one of these backups. Your current tasks are kept here too.',
     'kept.item': '{date}, {time}', 'kept.meta': { one: '{why} · 1 task', other: '{why} · {n} tasks' },
-    'kept.why.daily': 'Daily backup', 'kept.why.move': 'Before moving overdue tasks to today', 'kept.why.clear': 'Before removing overdue dates', 'kept.why.import': 'Before importing a file',
+    'kept.why.daily': 'Daily backup', 'kept.why.move': 'Before moving earlier tasks to today', 'kept.why.clear': 'Before removing dates from earlier tasks', 'kept.why.import': 'Before importing a file',
     'kept.why.restore': 'Before restoring a backup', 'kept.why.reset': 'Before starting over', 'kept.why.sample': 'Before trying an example',
     'kept.real': 'My tasks before a change', 'kept.first': 'My first saved tasks', 'kept.fresh': 'Tasks written after starting over', 'kept.sample': 'An example I tried',
     'kept.q': 'Restore the backup from {date}, {time}?', 'kept.text': 'All tasks go back to how they were then. Anything added or changed after that is gone. Your current tasks are kept here, so you can come back.', 'kept.ok': 'Restore', 'kept.done': 'Restored the backup from {date}, {time}',
     'rescue.toast': 'Your saved tasks couldn\'t be read, so the last copy was opened. The original is kept separately.',
+    'rescue.empty': 'Your saved tasks couldn\'t be read, so the app opened empty. The original is kept separately.', 'rescue.emptyAuto': 'Your saved tasks couldn\'t be read. You can get them back in Settings › Backup › Restore an automatic backup.',
+    'rescue.locked': 'Your saved tasks couldn\'t be read. To protect them, changes you make now won\'t be saved.',
     'wheel.period': 'AM or PM', 'wheel.hour': 'Hour', 'wheel.minute': 'Minute',
     'widget.stale': 'Open the app to see today\'s tasks', 'widget.add': 'Add a task', 'widget.doneMark': 'done'
   };
@@ -4439,7 +4483,7 @@ App.platformWeb = function () {
           input.type = 'file'; input.accept = '.json,application/json,text/plain';
           input.onchange = function () {
             var f = input.files && input.files[0]; if (!f) return resolve(null);
-            var rd = new FileReader(); rd.onload = function () { resolve(String(rd.result)); }; rd.onerror = function () { resolve(null); }; rd.readAsText(f);
+            var rd = new FileReader(); rd.onload = function () { resolve(String(rd.result)); }; rd.onerror = function () { resolve(false); }; rd.readAsText(f);   /* false = 골랐는데 못 읽음(취소는 null) */
           };
           input.click();
         });
@@ -4595,7 +4639,7 @@ App.store = (function () {
      - 시험판 동작(예시 · 처음 상태로)은 그 전 기록을 'keep' 칸에 남긴다 — 7일이 지나도 덮이지 않음 (아래 trialSnap) */
   function parse(s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } }
   function valid(d) { return !!(d && typeof d === 'object' && Array.isArray(d.tasks)); }
-  var rescued = false, readOnly = false;
+  var rescued = false, readOnly = false, opened = '';   /* opened = 못 읽었을 때 무엇으로 열었나: 'copy' 지난번 사본 · 'empty' 빈 화면 */
   function load() {
     var raw = P.storage.load(), d = parse(raw);
     if (raw && !valid(d)) {
@@ -4603,6 +4647,7 @@ App.store = (function () {
       if (!P.storage.saveSlot || P.storage.saveSlot('rescue', raw) === false) readOnly = true;
       rescued = true;
       d = parse(P.storage.loadBackup()); if (!valid(d)) d = null;   /* 지난번 시작 때 사본으로 */
+      opened = d ? 'copy' : 'empty';
     } else if (raw && !keeping(d)) P.storage.saveBackup(raw);   /* 시작할 때마다 사본 한 벌 — 단 불러오기 · 처음으로 한 뒤 7일은 그 전 모습을 지킴 (6호 6번) */
     if (raw && !rescued) daily(raw);
     data = M.migrate(d);
@@ -4870,6 +4915,8 @@ App.store = (function () {
     get data() { return data; },
     load: load, afterStart: afterStart, commit: commit, undo: undo, undoAs: undoAs, undoSeq: function () { return undoSeq; }, flush: flush, resume: resume, resetAll: resetAll,    exportText: exportText, readImport: readImport, replaceAll: replaceAll, keeping: function () { return keeping(data); },
     kept: kept, restoreKept: restoreKept, keepNow: keepNow, dailies: dailies, restoreDaily: restoreDaily, external: external, get rescued() { return rescued; },
+    /* 못 읽은 기록을 어떻게 했나 — 안내 문구가 사실과 맞게: 'locked'(원본을 못 옮겨 저장을 잠금) · 'copy' · 'empty' */
+    get rescue() { return !rescued ? '' : readOnly ? 'locked' : opened; }, 
     lock: function () { readOnly = true; }   /* 시작 실패 비상 화면 — 이 실행은 아무것도 저장하지 않음 (app.js) */
   };
 })();
@@ -5902,6 +5949,8 @@ App.reorder = (function () {
     }
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', function () { clearTimer(); if (drag && drag.el === el) cancel(); drop(); lifted = false; touching = false; mouse = false; });
+    /* 줄 밀기(next/row.js)가 손짓을 가져가면 손 뗌이 여기로 안 옴 → 여기서 그만둠. 안 그러면 마우스가 '누른 채'로 남아 나중에 스치기만 해도 줄이 들림 (12-25). 들기 · 끌기 중에는 lifted가 먼저 켜져 있어 그대로 */
+    el.addEventListener('lostpointercapture', function () { if (!lifted && !drag) { clearTimer(); touching = false; mouse = false; } });
     /* 오른쪽 클릭 · 메뉴 키는 바로 메뉴. 안드로이드 길게 누르기도 contextmenu를 보내지만 그때는 위의 꾹 누르기가 맡음 */
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); if (touching || drag) return; clearTimer(); menu(); });
     el.addEventListener('keydown', function (e) {
@@ -6122,7 +6171,7 @@ App.motion = (function () {
     }
     el.addEventListener('pointerup', function (e) { up(e, false); });
     el.addEventListener('pointercancel', function (e) { up(e, true); });
-    el.addEventListener('lostpointercapture', function (e) { up(e, true); });   /* 손 뗌 신호 없이 잡기가 풀림(pointerup 뒤에 오면 이미 끝나 무시됨) */
+    el.addEventListener('lostpointercapture', function (e) { if (e.target === el) up(e, true); });   /* 손 뗌 신호 없이 잡기가 풀림(pointerup 뒤에 오면 이미 끝나 무시됨) */
     return { takeMoved: function () { var m = lastMoved; lastMoved = false; return m; } };
   }
 
@@ -8790,6 +8839,7 @@ App.screens.settings = (function () {
         h('span.prop-chev', { html: ic('chevR', 18) })),
       h('button.prop', { type: 'button', onclick: function () {
         F.importFile().then(function (text) {
+          if (text === false) { App.toast.show(t('backup.bad')); return; }
           if (!text) return;
           var d;
           try { d = S.readImport(text); } catch (e) { App.toast.show(t('backup.bad')); return; }
@@ -9193,7 +9243,7 @@ App.next = (function () {
   var W = {
     ko: {
       done: '했어요', tomorrow: '내일로', nextDay: '다음 날로', onceTomorrow: '이번만 내일로', cantMove: '반복하는 일이에요',
-      movedTomorrow: '내일로 옮겼어요', movedNext: '다음 날로 옮겼어요', lunar: '음력 {m}월 {d}일', lunarLeap: '음력 윤{m}월 {d}일',
+      movedTomorrow: '내일로 옮겼어요', movedNext: '다음 날로 옮겼어요', movedToday: '오늘로 옮겼어요', lunar: '음력 {m}월 {d}일', lunarLeap: '음력 윤{m}월 {d}일',
       pileN: '{n}개 했어요. 한 일 보기', pile0: '아직 끝낸 일이 없어요', doneToday: '오늘 한 일', doneOn: '{date}에 한 일', count: '{n}개',
       addSub: '세부 할 일 추가', open: '자세히', flagOn: '중요 표시', flagOff: '중요 빼기', none: '이날은 할 일이 없어요', nonePast: '이날은 기록이 없어요',
       left: '할 일 {n}개', leftNone: '남은 할 일이 없어요', preview: '이렇게 들어가요', month: '월', jump: '날짜 골라 가기', now: '지금 {time}',
@@ -9202,7 +9252,7 @@ App.next = (function () {
     },
     en: {
       done: 'Done', tomorrow: 'Tomorrow', nextDay: 'Next day', onceTomorrow: 'Tomorrow, just once', cantMove: 'This one repeats',
-      movedTomorrow: 'Moved to tomorrow', movedNext: 'Moved to the next day', lunar: 'Lunar {m}/{d}', lunarLeap: 'Lunar leap {m}/{d}',
+      movedTomorrow: 'Moved to tomorrow', movedNext: 'Moved to the next day', movedToday: 'Moved to today', lunar: 'Lunar {m}/{d}', lunarLeap: 'Lunar leap {m}/{d}',
       pileN: '{n} done. See what you did', pile0: 'Nothing done yet', doneToday: 'Done today', doneOn: 'Done on {date}', count: '{n}',
       addSub: 'Add a subtask', open: 'Details', flagOn: 'Mark important', flagOff: 'Not important', none: 'Nothing planned for this day', nonePast: 'No record for this day',
       left: '{n} to do', leftNone: 'Nothing left to do', preview: 'It will be added like this', month: '', jump: 'Go to a date', now: 'Now, {time}',
@@ -9217,7 +9267,8 @@ App.next = (function () {
   };
 
   N.v3 = function () { return App.look() === 'v3'; };
-  N.wide = function () { return window.innerWidth >= 1000 && window.innerHeight + (App.viewport ? App.viewport.lift() : 0) >= 560; };   /* 달력 왼쪽 · 그날 할 일 오른쪽(.nx-cal.is-two). 키보드가 떠 높이가 준 것은 빼고 봄 */
+  /* 달력 왼쪽 · 그날 할 일 오른쪽(.nx-cal.is-two). 키보드가 떠 높이가 준 것은 빼고 봄. 큰 아이패드를 세로로 세우면(1024×1366) 두 칸이 좁아 찌그러지니 달력 아래 할 일로 */
+  N.wide = function () { var w = window.innerWidth, H = window.innerHeight + (App.viewport ? App.viewport.lift() : 0); return H >= 560 && (w >= 1100 || (w >= 1000 && w > H)); };
   N.calm = function () { return App.motion.reduced(); };
   N.anim = function (el, kf, o) {
     if (!el || N.calm() || !el.animate || document.hidden) return { finished: Promise.resolve() };
@@ -9255,6 +9306,10 @@ App.next = (function () {
      o = { area 손짓을 받는 곳, tracks 함께 움직이는 요소들, make(i, to) 옆 장(tracks와 같은 차례 · 없으면 null), slot(j, i) 그 요소에서 몇 번째 자리인지(기본 i), start(e) false면 안 받음,
            placed(els) 붙인 뒤, aim(i, to) 갈 곳이 정해진 순간, commit(i, to) 다 간 뒤 } */
   var live = null, later = false, GAP = 24;
+  /* 아이폰: 옆으로 밀기를 잡은 뒤 손이 아래로 휘어도 화면이 세로로 끌려가며 손짓이 끊기지 않게. 잡은 동안(N.side)만 막고 평소 스크롤은 그대로 */
+  N.side = false;
+  document.addEventListener('pointerdown', function (e) { if (e.isPrimary) N.side = false; }, true);   /* 미는 도중 줄이 다시 그려져 손 뗌이 안 와도 다음 누름에서 풀림 — 스크롤이 막힌 채 남지 않게 */
+  if (App.platform.info.isIOS) document.addEventListener('touchmove', function (e) { if (N.side && e.cancelable) e.preventDefault(); }, { passive: false });
   N.pager = function (o) {
     var tr = App.motion.tracker(), cells = {}, tos = {}, on = false, run = null, at = 0, goal = 0, x = 0, W = 0, id = null, x0 = 0, y0 = 0, base = 0, lock = false;
     var me = { busy: function () { return o.area.isConnected && (on || !!run || at !== 0); }, go: go };
@@ -9295,13 +9350,13 @@ App.next = (function () {
         if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { id = null; return; }
         if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
         if (o.ok && !o.ok()) { id = null; return; }
-        lock = true; try { o.area.setPointerCapture(id); } catch (er) {}
+        lock = N.side = true; try { o.area.setPointerCapture(id); } catch (er) {}
         begin(); on = true; base = x; x0 = e.clientX; dx = 0;   /* 문턱만큼은 빼고 따라가 첫 순간 툭 튀지 않게 */
       }
       var v = base + dx, p = -v / W; put(Math.floor(p)); put(Math.ceil(p)); show(v);
     });
     function up(e, cancel) {
-      if (id == null || e.pointerId !== id) return; id = null; if (!lock) return; lock = false; on = false; App.reorder.swallow(320);
+      if (id == null || e.pointerId !== id) return; id = null; if (!lock) return; lock = N.side = false; on = false; App.reorder.swallow(320);
       var v = cancel ? 0 : tr.velocity(e.timeStamp), g = x - base, d = -x / W - goal, i = goal;
       if (!cancel) { if (Math.abs(v) > .35) { if (v * g > 0) i = goal + (v < 0 ? 1 : -1); } else if (Math.abs(d) > .28) i = goal + (d > 0 ? 1 : -1); }
       send(i, v * (-i * W - x) > 0 ? v : 0);
@@ -9341,10 +9396,15 @@ App.next.row = (function () {
 
   /* ── 방금 끝낸 줄은 잠시 그 자리에 ── 1.7초 손을 쉬면 한꺼번에 낮아지고('아래로' 설정이면 묶음 아래로) */
   function held(it) { return !!rest[N.kid(it)]; }
+  function fresh(it) { return rest[N.kid(it)] === 1; }   /* 아직 낮아지기 전(1) · 낮아지는 중(2) */
   function settleSoon(ms) { clearTimeout(timer); timer = setTimeout(settle, ms || 1700); }
   function settle() {
     timer = null; if (!Object.keys(rest).length) return;
     if (document.hidden || App.sheet.count || openK || App.reorder.dragging() || App.isPressing()) { settleSoon(900); return; }
+    /* 두 걸음: 그 자리에서 먼저 낮아지고(전환) → 다 낮아진 뒤 자리를 옮긴다. 한 번에 하면 줄이 툭 작아진다 */
+    var low = false;
+    if (!N.calm()) Object.keys(rest).forEach(function (id) { if (rest[id] !== 1) return; rest[id] = 2; var w = find(id); if (w) { low = true; w.classList.add('is-rest'); w.classList.remove('is-next'); } });
+    if (low) { settleSoon(360); return; }
     rest = {}; N.flip(App.render.now);
   }
   function release(keepOpen) { clearTimeout(timer); timer = null; rest = {}; if (!keepOpen) { saveSub(); openK = null; } }   /* keepOpen = 앱을 잠시 떠날 때 — 펼친 줄과 적던 세부 할 일은 남김 */
@@ -9382,7 +9442,7 @@ App.next.row = (function () {
     o = o || {};
     var k = it.task, id = N.kid(it), pw = App.row.pendingWill(k.id, it.key), on = pw != null ? pw : T.isDone(k, it.key), mode = S.data.settings.doneMode;
     var op = openK === id, dragOk = o.manual && !k.time && !(mode === 'bottom' && on && !rest[id]);
-    var w = h('div.task-wrap.nx-w' + (on ? '.is-done' + (rest[id] || pw != null ? '' : '.is-rest') : '') + (op ? '.op' : '') + (App.row.flashing(k.id) ? '.is-new' : ''), { 'data-k': id, 'data-drag': dragOk ? k.id : null, 'data-id': k.id, style: { '--c': N.col(k) } });
+    var w = h('div.task-wrap.nx-w' + (on ? '.is-done' + (rest[id] === 1 || pw != null ? '' : '.is-rest') : '') + (op ? '.op' : '') + (App.row.flashing(k.id) ? '.is-new' : ''), { 'data-k': id, 'data-drag': dragOk ? k.id : null, 'data-id': k.id, style: { '--c': N.col(k) } });
     var ck = h('button.nx-ck', { type: 'button', role: 'checkbox', 'aria-checked': on ? 'true' : 'false', 'aria-label': k.title || I.t('row.untitled') }, h('b', { html: App.icons.CHECK }));
     /* 버전 3: 첫눈에는 제목 · 시각 · 중요만. 반복 · 알림 · 메모는 펼치면 나온다 */
     var marks = [k.priority ? App.row.impMark('title') : null,
@@ -9408,7 +9468,7 @@ App.next.row = (function () {
   function check(it, w) {
     var k = it.task, id = N.kid(it), will = !w.classList.contains('is-done'), hide = S.data.settings.doneMode === 'hide', from = w.querySelector('.nx-ck b').getBoundingClientRect();
     if (will) rest[id] = 1; else delete rest[id];
-    if (!App.row.pendCheck(k.id, it.key, will, will && hide ? 520 : 200, function () {
+    if (!App.row.pendCheck(k.id, it.key, will, will && hide ? 520 : 240, function () {
       if (will && N.today.showing()) N.today.expect(id, from, N.col(k));
       N.redraw();
       if (will && hide) App.toast.show(I.t('row.doneHidden'), { action: I.t('common.undo'), onAction: S.undo });
@@ -9430,8 +9490,10 @@ App.next.row = (function () {
     var rg = Q.moveRange(it.task, it.key); return !!rg && !rg.bad(target(it));
   }
   function moveWord(it) { if (!canMove(it)) return it.task.repeat ? t('cantMove') : ''; var tm = target(it) === U.addDays(U.today(), 1); return it.task.repeat && tm ? t('onceTomorrow') : t(tm ? 'tomorrow' : 'nextDay'); }
-  function push(it) {
-    var k = it.task, day = target(it), today = U.today();
+  /* 지난 일(반복 아님 · 마지막 날이 오늘 전)인가 — 펼친 줄에 '오늘로'도 보인다 */
+  function isPast(it) { var k = it.task, a = k.date || k.due; if (k.repeat || !a || it.ended || T.isDone(k, it.key)) return false; return (k.due && k.due > a ? k.due : a) < U.today(); }
+  function push(it, to) {
+    var k = it.task, day = to || target(it), today = U.today();
     if (k.repeat) { App.row.moveOccurrence(k, it.key, day); return; }
     N.flip(function () {
       S.commit(function (d) {
@@ -9443,7 +9505,7 @@ App.next.row = (function () {
       }, { undo: true });
       App.render.now();
     });
-    App.toast.show(t(day === U.addDays(today, 1) ? 'movedTomorrow' : 'movedNext'), { action: I.t('common.undo'), onAction: function () { N.flip(function () { S.undo(); App.render.now(); }); } });
+    App.toast.show(t(day === today ? 'movedToday' : day === U.addDays(today, 1) ? 'movedTomorrow' : 'movedNext'), { action: I.t('common.undo'), onAction: function () { N.flip(function () { S.undo(); App.render.now(); }); } });
   }
   function swipe(it, w, r, un) {
     var x0 = null, y0, dx = 0, on = false, id, ok, dn;
@@ -9453,14 +9515,14 @@ App.next.row = (function () {
       if (!on) {
         if (w.classList.contains('is-lifted')) { x0 = null; return; }   /* 꾹 눌러 든 줄은 순서 바꾸기 · 휴지통의 몫 */
         if (Math.abs(my) > 9 && Math.abs(my) > Math.abs(mx)) { x0 = null; return; }
-        if (Math.abs(mx) < 10) return;
-        on = true; ok = canMove(it); dn = w.classList.contains('is-done'); w.classList.add('is-swipe'); try { r.setPointerCapture(id); } catch (x) {}
+        if (Math.abs(mx) < 10 || Math.abs(mx) < Math.abs(my) * 1.2) return;
+        on = N.side = true; x0 = e.clientX; mx = 0;   /* 문턱만큼은 빼고 따라가 첫 순간 툭 튀지 않게(N.pager와 같게) */ ok = canMove(it); dn = w.classList.contains('is-done'); w.classList.add('is-swipe'); try { r.setPointerCapture(id); } catch (x) {}
       }
       dx = (mx < 0 ? !ok : dn) ? App.motion.rubber(mx, 48) : mx;   /* 이미 끝낸 줄은 오른쪽으로 밀어도 풀리지 않음(푸는 것은 체크를 눌러서) */
       r.style.transform = 'translateX(' + dx + 'px)'; un.className = 'nx-un ' + (dx > 0 ? (dn ? '' : 'to-done') : 'to-next'); w.classList.toggle('arm', Math.abs(dx) > ARM);
     });
     function end(e, cancel) {
-      if (x0 == null || e.pointerId !== id) return; x0 = null; if (!on) return; on = false; App.reorder.swallow(320);
+      if (x0 == null || e.pointerId !== id) return; x0 = null; if (!on) return; on = N.side = false; App.reorder.swallow(320);
       var go = cancel ? 0 : dx; r.style.transform = ''; w.classList.remove('arm');
       function tidy() { w.classList.remove('is-swipe'); un.className = 'nx-un'; }
       if (go < -ARM && ok) { N.anim(r, [{ transform: 'translateX(' + go + 'px)' }, { transform: 'translateX(-104%)' }], { duration: 170, fill: 'both' }).finished.then(sent); document.addEventListener('visibilitychange', sent); return; }
@@ -9469,13 +9531,14 @@ App.next.row = (function () {
       if (go > ARM) check(it, w);
     }
     r.addEventListener('pointerup', function (e) { end(e, false); }); r.addEventListener('pointercancel', function (e) { end(e, true); });
+    r.addEventListener('lostpointercapture', function (e) { if (e.target === r) end(e, true); });   /* 손 뗌이 안 와도 밀린 채 남지 않게 */
   }
 
   /* ── 누른 자리에서 펼치기 ── */
   function find(k) { return [].filter.call(document.querySelectorAll('#main .nx-w'), function (e) { return e.getAttribute('data-k') === k; })[0]; }
   function toggle(it) {
     var id = N.kid(it), was = openK, w;
-    if (was) { shut(); if (was === id) return; }
+    if (was) { shut(); if (was === id) return; } else saveSub();
     openK = id; w = find(id); if (!w) return;
     w.querySelector('.nx-ex > div').appendChild(inside(it, w)); void w.offsetHeight; w.classList.remove('is-rest'); w.classList.add('op'); w.querySelector('.nx-tt').setAttribute('aria-expanded', 'true');
     document.getElementById('main').classList.add('has-op');
@@ -9496,13 +9559,14 @@ App.next.row = (function () {
       box.addEventListener('click', function () {
         if (App.reorder.busy()) return; var will = !line.classList.contains('f'), from = w.querySelector('.nx-ck b').getBoundingClientRect();
         line.classList.toggle('f', will); box.setAttribute('aria-checked', will ? 'true' : 'false'); App.platform.haptic.tap();
-        App.row.pendSub(k.id, it.key, s.id, will, 180, function (r) {
+        App.row.pendSub(k.id, it.key, s.id, will, 240, function (r) {
           if (r && r.parentDone) { rest[N.kid(it)] = 1; if (N.today.showing()) N.today.expect(N.kid(it), from, N.col(k)); App.toast.show(I.t('row.allSubsDone'), { action: I.t('common.undo'), onAction: S.undo }); settleSoon(); }
           N.redraw();
         });
       });
       return line;
     })));
+    if (subOf !== k.id) subDraft = '';   /* 적던 것은 그 할 일의 것 — 다른 할 일의 칸으로 넘어가지 않게 */
     subOf = k.id;
     var add = h('input.nx-add-sub', { type: 'text', value: subDraft, placeholder: t('addSub'), 'aria-label': t('addSub'), enterkeyhint: 'done', autocomplete: 'off', maxlength: 200 });
     add.addEventListener('input', function () { subDraft = add.value; });
@@ -9523,10 +9587,10 @@ App.next.row = (function () {
     if (k.time) fact(I.t('prop.time'), I.time(k.time)); if ((k.alerts || []).length) fact(I.t('prop.remind'), App.reminders.summary(k.alerts, k)); if (k.due) fact(I.t('prop.due'), I.dateLong(k.due)); if (l) fact(I.t('prop.list'), l.name); if (k.note) fact(I.t('prop.note'), k.note);
     if (f.length) c.appendChild(h('dl.nx-fc', f));
     function act(label, fn, cls) { return h('button' + (cls || ''), { type: 'button', onclick: fn }, label); }
-    c.appendChild(h('div.nx-ac', canMove(it) ? act(moveWord(it), function () { openK = null; push(it); }) : null,
+    c.appendChild(h('div.nx-ac', isPast(it) ? act(I.t('today.toToday'), function () { saveSub(); openK = null; push(it, U.today()); }) : null, canMove(it) ? act(moveWord(it), function () { saveSub(); openK = null; push(it); }) : null,
       act(t(k.priority ? 'flagOff' : 'flagOn'), function () { S.commit(function (d) { T.update(d, k.id, { priority: k.priority ? 0 : 3 }); }, { undo: true }); App.platform.haptic.tap(); }),
-      act(t('open'), function () { App.detail.open(k.id, it.key); }),
-      act(I.t('detail.delete'), function () { App.row.removeTask(k, it.key, { onDeleted: function () { openK = null; } }); }, '.del')));
+      act(t('open'), function () { saveSub(); App.detail.open(k.id, it.key); }),
+      act(I.t('detail.delete'), function () { saveSub(); App.row.removeTask(k, it.key, { onDeleted: function () { subDraft = ''; openK = null; } }); }, '.del')));
     return c;
   }
   /* 펼친 줄 밖을 누르면 그 누름은 접기에만 쓴다(다른 줄이 함께 눌리지 않게) */
@@ -9557,7 +9621,7 @@ App.next.row = (function () {
       state.open ? h('div.nx-g', items.map(function (it) { return render(it, { late: true }); })) : null,
       state.open && mv.length ? h('div.nx-bulk', h('button', { type: 'button', onclick: function () { App.row.askBulk(mv, 'move'); } }, I.t('today.moveAllN', { n: mv.length })), mv.length > 1 ? h('button', { type: 'button', onclick: function () { App.row.askBulk(mv, 'clear'); } }, I.t('today.clearAll')) : null) : null);
   }
-  return { render: render, held: held, release: release, group: group, dayGroups: dayGroups, late: late, shut: shut, sync: sync, get open() { return openK; } };
+  return { render: render, held: held, fresh: fresh, release: release, group: group, dayGroups: dayGroups, late: late, shut: shut, sync: sync, get open() { return openK; } };
 })();
 
 </script>
@@ -9573,6 +9637,7 @@ App.next.today = (function () {
 
   function pileSize() { return N.v3() ? { w: 64, h: 64 } : { w: Math.min(148, Math.round(window.innerWidth * .39)), h: 108 }; }
   function slabs(items, W, H) {
+    items = items.slice(-Math.floor(H / 3));   /* 칸에 들어가는 만큼만, 최근 것부터 — 넘치면 방금 끝낸 것이 칸 밖에 쌓여 안 보였다 */
     if (N.v3() && W === 64) { var m = items.length, g = m > 12 ? 1 : 2, hx = Math.max(2, Math.min(11, (H - g * m) / Math.max(m, 1))); return items.map(function (it, i) { return { k: N.kid(it), c: N.col(it.task), w: W, r: 0, b: i * (hx + g), h: hx }; }); }   /* 버전 3: 앱 아이콘처럼 칸 안에 차곡차곡 */
     var n = items.length, gap = n > 14 ? 1 : 2, hh = Math.max(2, Math.min(15, (H - gap * n) / Math.max(n, 1)));
     return items.map(function (it, i) { var s = it.task.title || ' ', L = Math.min(s.length, 14); return { k: N.kid(it), c: N.col(it.task), w: Math.min(W - 10, 52 + L * 8), r: (s.charCodeAt(0) + s.length * 7) % 9, b: i * (hh + gap) + gap, h: hh }; });
@@ -9606,7 +9671,7 @@ App.next.today = (function () {
   function markNext(box, items) {
     nextK = null; if (day !== U.today()) return;
     var nm = nowMin(), pick = null;
-    function free(it) { return R.held(it) || (!Q.done(it) && App.row.pendingWill(it.task.id, it.key) == null); }
+    function free(it) { return R.fresh(it) || (!Q.done(it) && App.row.pendingWill(it.task.id, it.key) == null); }
     items.forEach(function (it) { if (!pick && it.task.time && U.toMin(it.task.time) >= nm && free(it)) pick = it; });
     [false, true].forEach(function (rep) { items.forEach(function (it) { if (!pick && !it.task.time && !!it.task.repeat === rep && free(it)) pick = it; }); });   /* 보이는 차례대로: 할 일 → 반복 */
     if (!pick) return;
@@ -9623,7 +9688,7 @@ App.next.today = (function () {
   function week() {
     var s = weekOf(day), out = [], i;
     for (i = 0; i < 7; i++) out.push(cell(U.addDays(s, i)));
-    function cell(d) { var tn = N.tone(d); return h('button' + (tn ? '.' + tn : '') + (d === day ? '.on' : '') + (d === U.today() ? '.tdy' : ''), { type: 'button', 'data-d': d, 'aria-label': I.dateLong(d), 'aria-pressed': d === day ? 'true' : 'false', onclick: function () { if (!App.reorder.busy()) go(d); } }, h('small', I.weekday(U.dow(d))), h('span.num', N.dayNum(d)), N.v3() ? dots(S.data, d) : null); }
+    function cell(d) { var tn = N.tone(d); return h('button' + (tn ? '.' + tn : '') + (d === day ? '.on' : '') + (d === U.today() ? '.tdy' : ''), { type: 'button', 'data-d': d, 'aria-label': I.dateLong(d), 'aria-pressed': d === day ? 'true' : 'false', 'aria-current': d === U.today() ? 'date' : null, onclick: function () { if (!App.reorder.busy()) go(d); } }, h('small', I.weekday(U.dow(d))), h('span.num', N.dayNum(d)), N.v3() ? dots(S.data, d) : null); }
     return h('div.nx-wk', out);
   }
   function weekOf(d) { return U.startOfWeek(d, S.data.settings.weekStart); }
@@ -9689,12 +9754,12 @@ App.next.today = (function () {
     var d = S.data, tip = App.screens.today.installTip(d), ht, wt, bt, log = Q.doneLog(d, day); pre = {}; plan = {}; aimed = null; step = 1;
     scr = h('div.screen.nx.nx-day', h('header.nx-hd', ht = h('div.nx-trk', head(d)), h('span.nx-acts', N.btn('search', I.t('search.title'), App.screens.lists.search), N.btn('gear', I.t('nav.settings'), function () { App.go('settings'); }))),
       wt = h('div.nx-trk', week()), tip || null, bt = h('div.nx-trk', body(d)),
-      h('div.nx-cbar', { 'aria-hidden': 'true' }, h('span', withDay(N.md(day))), h('span.nx-mini', slabs(log.slice(-6), 148, 108).map(function (s, i) { return h('i', { style: { '--c': s.c, width: Math.round(s.w * .3) + 'px', bottom: 4 + i * 4 + 'px' } }); }))));
+      h('div.nx-cbar', { 'aria-hidden': 'true', onclick: function () { if (!App.reorder.busy()) window.scrollTo({ top: 0, behavior: N.calm() ? 'auto' : 'smooth' }); } }, h('span', withDay(N.md(day))), h('span.nx-mini', { onclick: function (e) { e.stopPropagation(); if (log.length && !App.reorder.busy()) App.screens.today.doneSheet(day); } }, slabs(log.slice(-6), 148, 108).map(function (s, i) { return h('i', { style: { '--c': s.c, width: Math.round(s.w * .3) + 'px', bottom: 4 + i * 4 + 'px' } }); }))));
     main.appendChild(scr); main.classList.toggle('has-op', !!R.open); bar();
     scr.style.minHeight = window.innerHeight + App.viewport.lift() - scr.offsetTop + 'px';   /* 할 일이 적은 날도 아래 빈 자리에서 밀어 넘기게 */
     turner(scr, [ht, wt, bt]);
     /* 다음 할 일이 바뀌면 그 줄에 색이 차오른다 */
-    if (N.v3()) { if (nextK && nextWas && nextK !== nextWas) N.anim(scr.querySelector('.is-next .nx-r'), [{ clipPath: 'inset(0 100% 0 0 round 17px)' }, { clipPath: 'inset(0 0% 0 0 round 17px)' }], { duration: 520, easing: 'cubic-bezier(.3,.1,.1,1)' }); nextWas = nextK; }
+    if (N.v3()) { if (nextK && nextWas && nextK !== nextWas) N.anim(scr.querySelector('.is-next .nx-r'), [{ clipPath: 'inset(0 100% 0 0 round 18px)' }, { clipPath: 'inset(0 0% 0 0 round 18px)' }], { duration: 520, easing: 'cubic-bezier(.3,.1,.1,1)' }); nextWas = nextK; }
     var me = scr; [1, -1].forEach(function (k) { N.idle(function () { var x = U.addDays(day, k); if (me === scr && me.isConnected && !pager.busy() && !R.open && !pre[x]) pre[x] = sheet(x, weekOf(x) !== weekOf(day)); }); });   /* 앞뒤 날은 한가할 때 미리 — 밀기 시작이 걸리지 않게 */
   }
   function bodyTop(bt) { var y = 0; for (var n = bt; n; n = n.offsetParent) y += n.offsetTop; return Math.max(0, y - scr.querySelector('.nx-cbar').offsetHeight); }
@@ -9782,7 +9847,7 @@ App.next.calendar = (function () {
     return Q.sort(Q.forDay(d, day), d.settings).filter(function (it) { var s = Q.span(it.task); return (!s || s.daily) && Q.rare(it.task.repeat); })
       .map(function (it, i) { return { it: it, r: rank(it), i: i }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.it; });
   }
-  function spansOf(d) { return Q.live(d).map(function (k) { return { k: k, s: Q.span(k) }; }).filter(function (x) { return x.s && !x.s.daily; }).sort(function (a, b) { return U.diffDays(b.s.start, b.s.end) - U.diffDays(a.s.start, a.s.end) || (a.s.start < b.s.start ? -1 : 1); }); }
+  function spansOf(d) { return Q.live(d).map(function (k) { return { k: k, s: Q.span(k) }; }).filter(function (x) { return x.s && !x.s.daily; }).sort(function (a, b) { return (T.isDone(a.k, 'once') ? 1 : 0) - (T.isDone(b.k, 'once') ? 1 : 0) || U.diffDays(b.s.start, b.s.end) - U.diffDays(a.s.start, a.s.end) || (a.s.start < b.s.start ? -1 : 1); }); }
   /* 한 주에 막대 놓기: 며칠짜리(긴 것부터)를 먼저 cap줄까지, 못 놓은 날은 lost에 셈 */
   function plan(spans, ws, lanes, cap) {
     var we = U.addDays(ws, 6), used = [], bars = [], lost = [], i, P;
@@ -9819,9 +9884,9 @@ App.next.calendar = (function () {
       its.filter(function (it) { return !it.task.repeat; }).concat(its.filter(function (it) { return it.task.repeat; })).some(function (it) { return !P.put(i, i, hn ? 2 : 3, { k: it.task, done: Q.done(it), sa: true, sb: true }); });
       P.lost[i].forEach(function (x) { P.put(i, i, hn ? 2 : 3, { k: x.k, done: T.isDone(x.k, 'once'), sa: true, sb: true }); });
       if (hn) low.appendChild(h('em' + (out ? '.out' : ''), { style: at(i) }, hn));
-      if (Q.forDay(d, day).some(function (it) { return it.task.priority && !Q.done(it); })) low.appendChild(h('span.fg' + (out ? '.out' : ''), { style: { left: (i + 1) / 7 * 100 + '%' } }, App.row.impMark('cell', 1)));
+      if (Q.forDay(d, day).some(function (it) { return it.task.priority && !Q.done(it) && Q.rare(it.task.repeat); })) low.appendChild(h('span.fg' + (out ? '.out' : ''), { style: { left: (i + 1) / 7 * 100 + '%' } }, App.row.impMark('cell', 1)));
       if (day === on) el.classList.add('has-sel');
-      var b = h('button' + (tn ? '.' + tn : '') + (out ? '.out' : '') + (day === U.today() ? '.tod' : '') + (day === on ? '.sel' : ''), { type: 'button', 'data-d': day, tabindex: day === on ? '0' : '-1', 'aria-pressed': day === on ? 'true' : 'false',
+      var b = h('button' + (tn ? '.' + tn : '') + (out ? '.out' : '') + (day === U.today() ? '.tod' : '') + (day === on ? '.sel' : ''), { type: 'button', 'data-d': day, tabindex: day === on ? '0' : '-1', 'aria-pressed': day === on ? 'true' : 'false', 'aria-current': day === U.today() ? 'date' : null,
         'aria-label': I.dateLong(day) + (hn ? ', ' + hn : '') + (st.done ? ', ' + I.t('cal.cellStat', { done: st.done, total: st.total }) : st.total ? ', ' + I.t('cal.cellCount', { n: st.total }) : '') + (long.length ? ', ' + I.t('cal.span') + ' ' + long.map(function (x) { return x.k.title; }).join(', ') : ''),
         onclick: function () { if (!App.reorder.busy()) pick(day); } }, h('span.num', N.dayNum(day)));
       App.row.longPress(b, function () { if (pager && pager.busy() || morph) return; App.reorder.swallow(600); if (day.slice(0, 7) === month) select(day); N.add.open({ date: day }); });   /* 칸을 꾹 = 그날에 바로 추가 */
@@ -9853,7 +9918,7 @@ App.next.calendar = (function () {
   function size() {
     var sc = scr, two = sc.classList.contains('is-two'), r = rem(), H = window.innerHeight + lift(), v = sc.querySelector('.nx-view'), gb = sc.querySelector('.nx-grab'), y = 0, n, G = { two: two };
     for (n = v; n; n = n.offsetParent) y += n.offsetTop;
-    if (two) { G.HB = G.HS = clamp(76, Math.floor((H - 172) / 6), 132); G.pt = 1.1875 * r; }
+    if (two) { G.pt = 1.1875 * r; G.HB = G.HS = clamp(Math.max(76, Math.ceil(TOP * r + 2 * G.pt + 2)), Math.floor((H - y - 28) / 6), 160); }
     else {
       var tab = document.querySelector('.tabbar'), th = tab && tab.offsetHeight || 0, gh = gb.offsetHeight, room = H - th - y - gh, h0 = parseFloat(getComputedStyle(sc).getPropertyValue('--h0')) * r;
       G.HS = Math.round(clamp(3.375 * r, (room - 180) / 6, h0));
@@ -9862,14 +9927,14 @@ App.next.calendar = (function () {
       G.HB = Math.floor((room - 4) / 6); G.tall = G.HB < G.HS * 1.3; if (G.tall) G.HB = Math.round(G.HS * 1.5);
       G.pt = 1.0625 * r;
     }
-    G.rows = clamp(2, Math.floor((G.HB - TOP * r - 2) / G.pt), 5);
+    G.rows = clamp(2, Math.floor((G.HB - TOP * r - 2) / G.pt), 8);
     geo = G;
     sc.style.setProperty('--hs', G.HS + 'px'); sc.style.setProperty('--hb', G.HB + 'px'); sc.style.setProperty('--pt', G.pt + 'px');
     if (G.panes) sc.style.setProperty('--pn', G.pane + 'px');
     sc.classList.toggle('is-panes', !!G.panes); sc.classList.toggle('is-tall', !!G.tall); sc.classList.toggle('is-low', !two && G.HS < 3.8 * r);
   }
   function shape() { return window.innerWidth + 'x' + (window.innerHeight + lift()) + (N.wide() ? 'w' : ''); }
-  function classes(sc) { sc.classList.toggle('is-big', !geo.two && mode === 'big'); sc.classList.toggle('is-list', !geo.two && mode === 'list'); document.documentElement.classList.toggle('is-calbig', !geo.two && mode === 'big'); }
+  function classes(sc) { sc.classList.toggle('is-big', !geo.two && mode === 'big'); sc.classList.toggle('is-list', !geo.two && mode === 'list'); document.documentElement.classList.toggle('is-calbig', !geo.two && mode === 'big'); if (sc === scr) away(month); }
   /* 휴대폰: 달력은 그 자리에 있고 아래 창만 제 안에서 스크롤(사용자 11-01). 맨 위에 닿은 뒤 화면을 고정 — 고정은 app.js가 그릴 때마다 풂 */
   function shouldLock() { return !!geo && !geo.two && (mode === 'big' ? !geo.tall : !!geo.panes); }
   function lock(sc) {
@@ -9908,8 +9973,13 @@ App.next.calendar = (function () {
     var y = +mo.slice(0, 4), ko = I.lang === 'ko';
     return h('h1', { 'aria-label': new Intl.DateTimeFormat(I.lang, { year: 'numeric', month: 'long' }).format(U.parse(mo + '-01')) }, h('span.n.num', String(+mo.slice(5))), h('span.y', ko ? t('month') : N.monthName(mo + '-01'), h('span.num', ko ? y + '년' : String(y))));
   }
+  /* 큰 달력의 '오늘' — 이번 달을 보고 있으면 숨김. 좁은 폭 · 큰 글자로 달 이름과 나란히 설 자리가 없어도 숨김(아래 '캘린더'를 한 번 더 누르면 오늘) */
+  function away(mo) {
+    var b = live() && scr.querySelector('.nx-go'), t1 = b && scr.querySelector('.nx-mh h1'); if (!b) return; b.classList.toggle('is-off', mo === U.today().slice(0, 7));
+    if (b.offsetWidth && t1.scrollWidth > t1.clientWidth + 1) b.classList.add('is-off');
+  }
   function setTitle(mo) {
-    var old = live() && scr.querySelector('.nx-mh h1'); if (!old || old._mo === mo) return; var nw = title(mo), dir = mo > old._mo ? 1 : -1; nw._mo = mo; old.parentNode.replaceChild(nw, old);
+    var old = live() && scr.querySelector('.nx-mh h1'); if (!old || old._mo === mo) return; var nw = title(mo), dir = mo > old._mo ? 1 : -1; nw._mo = mo; old.parentNode.replaceChild(nw, old); away(mo);
     N.anim(nw, [{ transform: 'translateY(' + dir * 14 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 });
   }
   function keep() {   /* 다시 그리기 직전(app.js draw): 아래 창 자리와 초점을 읽어 둠 */
@@ -9923,19 +9993,20 @@ App.next.calendar = (function () {
     /* ‹ › 는 계속 같은 단추 — 다시 그릴 때마다 새로 만들면 빠르게 이어 누를 때 한 번이 헛눌림(버전 1과 같음) */
     if (!navs || navs.lang !== I.lang) navs = { lang: I.lang, p: N.btn('chevL', I.t('cal.prev'), function () { turn(-1); }), n: N.btn('chevR', I.t('cal.next'), function () { turn(1); }) };
     var tt = title(month), trk = h('div.nx-trk'), view = h('div.nx-view', trk), pn, grab; tt._mo = month;
-    scr = h('div.screen.nx.nx-cal' + (two ? '.is-two' : ''), h('header.nx-mh', tt, h('span.nx-acts', navs.p, navs.n)), h('div.nx-dw', { 'aria-hidden': 'true' }, dn), view,
+    scr = h('div.screen.nx.nx-cal' + (two ? '.is-two' : ''), h('header.nx-mh', tt, h('span.nx-acts', two ? null : h('button.nx-go', { type: 'button', onclick: function () { if (!App.reorder.busy()) jump(U.today()); } }, I.t('day.today')), navs.p, navs.n)), h('div.nx-dw', { 'aria-hidden': 'true' }, dn), view,
       two ? null : (grab = h('button.nx-grab', { type: 'button', 'aria-keyshortcuts': 'ArrowUp ArrowDown' }, h('i'))), pn = h('div.nx-pn'));
     main.appendChild(scr); size(); panel().forEach(function (x) { pn.appendChild(x); });
     var g = grid(month, sel); trk.appendChild(g); keys(g); if (two || mode === 'big') fill(g);
     classes(scr); if (grab) { label(grab); stageDrag(grab, { name: 'grab', click: true }); panelPull(pn); viewPull(view); }
     pager = N.pager({ area: view, tracks: [trk],
       start: function () { return !morph && !App.reorder.busy(); },
+      ok: function () { return !App.sheet.count; },   /* 칸을 꾹 눌러 적기 창이 뜬 뒤 손가락이 밀려도 뒤 달력은 그대로 (12-25) */
       make: function (i, to, near) {
         to = to || monthTo(U.addMonths((near ? near.mo : month) + '-01', i > 0 ? 1 : -1).slice(0, 7));
         var k = to.mo + to.sel, x = pre[k] || grid(to.mo, to.sel); delete pre[k]; if (geo.two || mode === 'big') fill(x); return { to: to, els: [x] };
       },
       placed: function (els) { ring(true, els[0]); },
-      aim: function (i, to) { setTitle(to ? to.mo : month); pn.classList.toggle('is-away', !!to); },
+      aim: function (i, to) { if (!to) afterTurn = null; setTitle(to ? to.mo : month); pn.classList.toggle('is-away', !!to); },
       commit: function (i, to) { var f = afterTurn; R.release(); sel = to.sel; month = to.mo; keep(); paneTop = 0; var fo = focusOn; App.render.now(); if (fo && !document.activeElement.closest('.nx-cal')) focus(fo); enter(); if (f) f(); } });
     main.classList.toggle('has-op', !!R.open); ring(true); drawn = shape();
     if (paneTop) pn.scrollTop = paneTop;   /* 체크하고 다시 그려도 보던 자리 그대로 */
@@ -9967,6 +10038,7 @@ App.next.calendar = (function () {
   }
   function jump(day, then) {
     var mo = day.slice(0, 7); if (morph || !live()) return; if (mo === month && !pager.busy()) { select(day); return; }
+    if (pager.busy()) { afterTurn = function () { jump(day, then); }; return; }   /* 넘어가는 중이면 다 간 뒤에 — 가는 중의 '이번 달'은 옛 달이라 방향이 틀린다 */
     afterTurn = then || null; pager.go(mo > month ? 1 : -1, { mo: mo, sel: day });
   }
   function turn(dir) { if (!morph) { afterTurn = null; pager.go(dir); } }
@@ -10074,20 +10146,21 @@ App.next.calendar = (function () {
     v.addEventListener('pointermove', function (e) {
       if (id == null || e.pointerId !== id) return; var dy = e.clientY - y0, dx = e.clientX - x0; tr.add(e.clientY, e.timeStamp);
       if (!on) {
-        if (Math.abs(dx) >= 10 && Math.abs(dx) > Math.abs(dy) || dy > 10 || pulling) { id = null; return; } if (dy > -10) return;
+        if (Math.abs(dx) >= 10 && Math.abs(dx) >= Math.abs(dy) * 1.2 || dy > 10 || pulling || App.sheet.count) { id = null; return; } if (dy >= -10 || -dy < Math.abs(dx)) return;   /* 옆 · 위 문턱은 N.pager와 같은 값 — 비스듬히 올려도 둘 중 하나는 꼭 받음 */
         var m = begin(); if (!m) { id = null; return; } on = true; pulling = 'view'; y0 = e.clientY; dy = 0; p0 = m.p; try { v.setPointerCapture(id); } catch (x) {}
       }
       if (morph) apply(dragP(morph, p0, dy));
     });
     function up(e) { if (id == null || e.pointerId !== id) return; id = null; if (!on) return; on = false; if (pulling === 'view') pulling = null; App.reorder.swallow(320); if (morph) letGo(morph, e.type === 'pointerup' ? tr.velocity(e.timeStamp) : 0); }
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) { v.addEventListener(k, up); });
+    v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
+    v.addEventListener('lostpointercapture', function (e) { if (e.target === v) up(e); });   /* 손가락은 처음에 날짜 칸이 쥐고 있어, 우리가 가져오면 그 칸의 '놓침'이 여기까지 퍼진다 — 그건 손을 뗀 게 아님 (12-25) */
   }
 
   /* 아이패드를 돌리거나 창 크기를 바꾸면 다시. 키보드만 뜬 것(높이가 lift만큼 줄어듦)은 같은 모양으로 봄 */
   var rz = 0;
   window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (App.ui() === 'next' && App.routeIs('calendar') && live() && drawn !== shape()) App.render(); }, 80); });
 
-  return { render: render, keep: keep, moving: moving, stage: goStage, _apply: function (p) { if (begin()) apply(p); }, _end: end,
+  return { render: render, keep: keep, moving: moving, stage: goStage, _apply: function (p) { if (begin()) apply(p); }, _end: end, _p: function () { return morph ? morph.p : stageOf(mode); },
     show: function (day) { sel = day; paneTop = 0; month = day.slice(0, 7); if (App.routeIs('calendar')) App.render.now(); else App.go('calendar'); },
     dayChanged: function (prev) { if (sel === prev) { sel = U.today(); month = sel.slice(0, 7); } }, get selected() { return sel; }, get month() { return month; }, get mode() { return mode; }, get geo() { return geo; } };
 })();
@@ -10115,7 +10188,7 @@ App.next.lists = (function () {
     var rows = h('div', lists.map(function (l) {
       var n = Q.remaining(d, l.id);
       function open() { var c = row.querySelector('.nx-lm').getBoundingClientRect(); from = { x: c.left + c.width / 2, y: c.top + c.height / 2, box: row.getBoundingClientRect() }; App.go('list', l.id); }
-      var row = h('button.nx-li.task-wrap', { type: 'button', style: { '--c': 'var(--c-' + l.color + ')' }, 'data-drag': lists.length > 1 ? l.id : null, 'data-k': 'list|' + l.id, 'aria-label': l.name + ', ' + (n ? t('left', { n: n }) : t('leftNone')), onclick: function () { if (!App.reorder.busy()) open(); } }, mark(l, n), h('span', h('strong', l.name), h('span', nextOf(d, l.id))), lists.length > 1 ? h('i.task-grip', { html: ic('grip', 16), 'aria-hidden': 'true' }) : null);
+      var row = h('button.nx-li.task-wrap', { type: 'button', style: { '--c': 'var(--c-' + l.color + ')' }, 'data-drag': lists.length > 1 ? l.id : null, 'data-k': 'list|' + l.id, 'aria-label': l.name + ', ' + (n ? t('left', { n: n }) + ', ' + nextOf(d, l.id) : t('leftNone')), onclick: function () { if (!App.reorder.busy()) open(); } }, mark(l, n), h('span', h('strong', l.name), h('span', nextOf(d, l.id))), lists.length > 1 ? h('i.task-grip', { html: ic('grip', 16), 'aria-hidden': 'true' }) : null);
       App.reorder.bind(row, row, { onMenu: function () { L.more(l); }, onTap: open, onDrop: function (ids) { S.commit(function (dd) { ids.forEach(function (id, i) { T.updateList(dd, id, { order: i }); }); }, { undo: true }); } });
       return row;
     })), tip = App.row.dragTip(rows);
@@ -10317,7 +10390,7 @@ App.next.add = (function () {
       var f = { title: title, date: val('date'), time: val('time'), repeat: val('repeat'), listId: val('listId'), priority: val('priority') || 0, due: val('due'), alerts: val('time') && man.alerts ? man.alerts.slice() : [] };
       var learned = !S.data.settings.qaTipDone && parsed.tokens.some(function (tk) { return tk.type !== 'list'; }), from = pv.getBoundingClientRect(), stay = !!S.data.settings.qaKeep;
       var task = S.commit(function (d) { if (learned) d.settings.qaTipDone = true; return T.add(d, f); }, { undo: true });
-      var denied = task.alerts.length && App.ensureNotify({ quiet: true }) === 'denied' ? ', ' + I.t('notify.status.denied') : '';
+      var denied = task.alerts.length && App.ensureNotify({ quiet: true }) === 'denied' ? '. ' + I.t('notify.status.denied') : '';
       App.platform.haptic.tap();
       if (!stay) {
         sent = true; sheet.close(); var r = land(task, from), undo = I.t('common.undo');
@@ -10347,7 +10420,7 @@ App.next.add = (function () {
             due: p.due || (man.date && !p.date && man.due !== undefined ? man.due : null), priority: val('priority') || 0 }); if (made.untilDropped) dropped = true;
         });
       }, { undo: true });
-      App.toast.show(I.t('qa.pastedN', { n: lines.length }) + (dropped ? ', ' + I.t('qa.untilDropped') : '') + (moved ? ', ' + I.t('qa.pastedNextDay') : ''), { action: I.t('common.undo'), onAction: S.undo });
+      App.toast.show(I.t('qa.pastedN', { n: lines.length }) + (dropped ? '. ' + I.t('qa.untilDropped') : '') + (moved ? '. ' + I.t('qa.pastedNextDay') : ''), { action: I.t('common.undo'), onAction: S.undo });
       if (!S.data.settings.qaKeep) { sent = true; sheet.close(); return; }
       last.hidden = false; last.textContent = I.t('qa.pastedN', { n: lines.length });
     }
@@ -10803,14 +10876,14 @@ App.next.see = function (id, day) {
   };
 
   /* ── 시작 ── */
-  App.bus.on('storage-error', function () { App.toast.show(t('error.storage'), { duration: 5000 }); });
+  App.bus.on('storage-error', function () { App.toast.show(t(S.rescue === 'locked' ? 'rescue.locked' : 'error.storage'), { duration: 5000 }); });
   var trimTold = false;   /* 저장 공간이 모자라 예전 모습을 비웠을 때 — 한 번 실행에 한 번만 (11-22 · store.makeRoom) */
   App.bus.on('storage-trimmed', function () { if (trimTold) return; trimTold = true; App.toast.show(t('error.trimmed'), { duration: 6000 }); });   /* 켤 때 나는 저장 실패도 알리도록 load보다 먼저 (11-01 점검) */
   try {
     S.load();
     I.setLang(S.data.settings.lang);
     applyTheme();
-    if (S.rescued) setTimeout(function () { App.toast.show(t('rescue.toast'), { duration: 8000 }); }, 600);
+    if (S.rescued) setTimeout(function () { App.toast.show(t(S.rescue === 'locked' ? 'rescue.locked' : S.rescue === 'copy' ? 'rescue.toast' : S.dailies().length ? 'rescue.emptyAuto' : 'rescue.empty'), { duration: 8000 }); }, 600);
     /* 같은 브라우저의 다른 탭이 저장하면 이 탭도 새 글로 (낡은 데이터로 덮지 않게 · 웹만) */
     window.addEventListener('storage', function (e) { if (e.key === 'todo02:data' && e.newValue) S.external(e.newValue); });
     route = useHistory ? fromHash() : { name: 'today', arg: null };
@@ -10845,7 +10918,7 @@ App.next.see = function (id, day) {
     if (themeNow && themeNow !== lookKey() && !(o && o.reset)) switchLook(function () { applyTheme(); App.render.now(); });
     else { applyTheme(); App.render(); }
     if (o && o.reset) {
-      route = { name: 'today', arg: null }; stack = []; App.sheet.closeAll(); App.onboarding.open();
+      route = { name: 'today', arg: null }; stack = []; App.next.today.reset(); App.sheet.closeAll(); App.onboarding.open();
       if (useHistory) try { history.replaceState(route, '', hashOf(route)); } catch (e) {}   /* 주소도 오늘로 — '#/set/trial'이 남아 새로고침 · 뒤로가 엉뚱한 화면으로 가던 것 (구역 5) */
       setTimeout(whatsNew, 0);   /* 새로 깐 것처럼 — 켤 때와 같은 규칙으로 '새 버전' 소식은 본 것으로(다음에 켜면 소식 창이 뜨던 것 · 구역 5). 지금 바꾸기가 끝난 뒤에 */
     }
